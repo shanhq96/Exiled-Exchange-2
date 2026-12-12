@@ -111,6 +111,9 @@
     "victorious": "勝利",
     "cowardly": "怯懦",
     "deadly": "致命",
+    "wrong_language": "POE2 的語言與 EE2 不一致",
+    "wrong_language_help": "POE2 設定為 {0}，但 EE2 目前設定為 {1}",
+    "duplicates": "重複：{0}",
     "has_elemental_affix": "任何",
     "has_elemental_fire_affix": "火焰",
     "has_elemental_cold_affix": "冰冷",
@@ -225,6 +228,7 @@
     "hide_low_ilvl": "物品等級過低，無法重骰所有模組",
     "hide_not_max_level": "非滿級技能幾乎沒有價值",
     "hide_revives": "仅在数值不为 0，而且你不打算用崇高石时才选择吗？",
+    "hide_total_all_res": "與總抗性相比只增加少量數值，除非是高數值",
     "tag_skill": "技能",
     "tag_mutated": "污染的",
     "fill_rune_iron": "镶嵌满鍛鐵符文"
@@ -296,6 +300,8 @@
     "reset": "重置物品",
     "heist_target": "劫盜目標：",
     "target_gem": "技能寶石",
+    "target_unique": "傳奇",
+    "target_base_item": "基底物品",
     "target_replica": "贗品",
     "too_many_": "找到的物品過多，請更精確地輸入名稱。",
     "not_found": "未找到物品。",
@@ -331,7 +337,14 @@
     "getting_price_from": "來自 poe.ninja …",
     "you_have": "您有",
     "stack": "堆疊",
+    "results_warn_tooltip": "請在線上篩選中啟用「僅崇高石」。你可以在設定中關閉此提醒。",
+    "results_warn_title": "價格可能過高",
+    "results_warn_message": "交易網站隱藏了 {0} 到 {1} 崇高石之間的結果",
     "fix_complex_query": "請在設定中禁用\"偽屬性\"選項，或通過內置瀏覽器登錄。",
+    "likely_price_fixed": "大多為非標準通貨：",
+    "filter_exalt_divine": "依崇高石/神聖石篩選",
+    "highest_volume": "最高交易量：",
+    "added_augments": "已加入的符文費用：",
     "gem_sockets": "插槽"
   },
   "settings": {
@@ -376,8 +389,12 @@
     "tips_header": "循環查看所有提示：",
     "tip_number_header": "提示 #{0}",
     "enable_alphas": "啟用實驗性功能",
+    "alpha_library": "物品資料收集",
     "read_client_log": "允許讀取 Client.txt 檔案",
     "client_log_explain": "Client.txt 日誌檔案包含偵錯資訊和聊天記錄。它用於檢測區域變化和玩家等級提升。",
+    "hide_overlay_on_blur": "輔助介面失去焦點時完全隱藏，而不是變為透明。",
+    "hide_overlay_on_blur_hint": "在某些系統上可提升效能，但可能造成閃爍。",
+    "alpha_beta_coe": "使用 beta.craftofexile.com",
     "preferred_trade_site": "主要交易網站"
   },
   "price_check": {
@@ -399,6 +416,11 @@
     "select_stock": "始終選擇“庫存”過濾器",
     "show_prediction": "顯示價格預測",
     "remember_currency": "記住買方貨幣過濾器",
+    "default_settings": "預設使用以下設定搜尋：",
+    "show_suggest_warning": "價格檢查錯誤警告",
+    "show_suggest_warning_none": "停用",
+    "show_suggest_warning_warn": "顯示提醒",
+    "show_suggest_warning_help": "顯示提醒與說明",
     "use_tooltip_hover": "將滑鼠懸停在價格上時顯示物品",
     "use_tooltip_keybind": "SHIFT + 懸停",
     "use_tooltip_always": "始終懸停顯示",
@@ -409,7 +431,13 @@
     "tier_numbering_help": "為了減少因遊戲內命名衝突而導致的混淆，POE1的層級將使用\"Grade\"而非\"Tier\"來命名。 ",
     "always_show_tier": "始終顯示階級",
     "remember_ratio": "記住通貨比例",
+    "remember_listing": "記住上架類型",
+    "remember_listing_note": "你大概不需要啟用上架類型，這個選項只是提供給清楚自己在做什麼的人。",
     "core_currency": "主要基礎通貨：",
+    "show_volume": "顯示通貨交換每小時交易量：",
+    "warn_advanced": "進階設定",
+    "initial_delay": "首次剪貼簿檢查延遲",
+    "saved_augments": "已儲存的符文，按 X 移除",
     "default_all_selected": "預設勾選所有篩選",
     "open_editor_above": "在上方開啟符文插槽選擇器"
   },
@@ -421,7 +449,10 @@
     "parse_error": "由於某些原因，此物品的屬性無法解析。",
     "parse_error2": "可能包含尚未支援的詞綴。",
     "parse_error3": "（可能是來自 POE1 的新詞綴或修改後的措辭）",
-    "bulk_exchange": "尚未實現大量交易匯率功能"
+    "bulk_exchange": "尚未實現大量交易匯率功能",
+    "found_data": "找到 {0} 個物品與 {1} 個詞綴",
+    "no_data": "沒有找到新資料",
+    "failed_to_load": "載入備用資料失敗，請稍後再試"
   },
   "tips": {
     "tip_1": "可以通過點擊 \"編輯\" 來為小部件添加自己的圖片。",
@@ -465,7 +496,28 @@
     "exp_tracking": "經驗值追蹤器",
     "show_exp": "顯示經驗值獲取率",
     "exp_tracking_help_tldr": "簡單來說：盡量將 \"Over\" 維持在 0 或 1",
+    "exp_tracking_help": "經驗追蹤小工具會顯示你目前的等級、目前的經驗倍率，以及距離等級過低還有多遠。等級過高時會立即套用經驗懲罰；等級低於 ⌊ 等級/16 + 3 ⌋ 時也會套用。「Over」表示你目前的等級比「安全區間」下限高出幾級，一般為 0 或 1 時，代表你正在擊殺不會觸發等級過低懲罰的最高等級怪物。",
     "exp_inspire": "根據： ",
-    "exp_astrict": "*當角色等級高於 95 級、怪物等級高於 70 級，或是在某些情況下經驗值倍率並非 100% 時，顯示的經驗值獲取比例可能尚未經過完整測試，數值僅供參考，未必完全精確。"
+    "exp_astrict": "*當角色等級高於 95 級、怪物等級高於 70 級，或是在某些情況下經驗值倍率並非 100% 時，顯示的經驗值獲取比例可能尚未經過完整測試，數值僅供參考，未必完全精確。",
+    "reparse": "重新產生日誌解析資料"
+  },
+  "library": {
+    "name": "資料庫",
+    "log_item_key": "將物品記錄到 csv",
+    "output_file": "輸出 csv 路徑",
+    "output_folder": "輸出資料夾",
+    "output_file_help": "說明文字",
+    "record_count": "本次記錄數："
+  },
+  "item_editor": {
+    "save_type": "儲存給：",
+    "caster_weapon": "法術武器",
+    "martial_weapon": "物理武器",
+    "sceptre": "權杖",
+    "armour": "護甲",
+    "all": "預設",
+    "save": "儲存",
+    "confirm": "確認",
+    "clear": "清除已儲存"
   }
 }
