@@ -7,7 +7,7 @@
       <div class="flex gap-2">
         <a
           class="border-b"
-          href="https://github.com/Kvan7/exiled-exchange-2/releases"
+          href="https://github.com/shanhq96/Exiled-Exchange-2/releases"
           target="_blank"
           >{{ t("app.release_notes") }}</a
         >
@@ -73,7 +73,7 @@ function checkForUpdates() {
 }
 
 function openDownloadPage() {
-  window.open("https://github.com/Kvan7/exiled-exchange-2/releases");
+  window.open("https://github.com/shanhq96/Exiled-Exchange-2/releases");
 }
 
 function quitAndInstall() {
