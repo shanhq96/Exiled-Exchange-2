@@ -11,6 +11,9 @@ on:
       - README.md
   workflow_dispatch: {}   # allow manual runs from the Actions tab
 
+permissions:
+  contents: write          # electron-builder uploads into the draft release
+
 jobs:
   renderer:
     runs-on: ubuntu-latest
