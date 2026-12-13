@@ -9,6 +9,7 @@ on:
     paths-ignore:
       - 'docs/**'
       - README.md
+  workflow_dispatch: {}   # allow manual runs from the Actions tab
 
 jobs:
   renderer:
