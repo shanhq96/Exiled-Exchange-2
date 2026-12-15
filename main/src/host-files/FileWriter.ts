@@ -3,6 +3,7 @@ import { app } from "electron";
 import { ServerEvents } from "../server";
 import { promises as fs, existsSync } from "fs";
 import { Logger } from "../RemoteLogger";
+import type { PriceCheckRecord } from "../../../ipc/types";
 
 enum FileChannel {
   Item = "item",
@@ -33,6 +34,10 @@ export class FileWriter {
     private logger: Logger,
   ) {
     this.server.onEventAnyClient("CLIENT->MAIN::write-data", async (e) => {
+      if (e.action === "price-check") {
+        await this.appendPriceCheck(e.record);
+        return;
+      }
       if (!this._enabled) return;
       if (
         e.action !== "log-item" &&
@@ -74,6 +79,20 @@ export class FileWriter {
         this.closeChannel(FileChannel.Item);
       }
     });
+  }
+
+  // Always on (independent of the library feature); fixed path so other tools can find it.
+  private async appendPriceCheck(record: PriceCheckRecord) {
+    try {
+      const dir = path.join(app.getPath("userData"), "apt-data");
+      await fs.mkdir(dir, { recursive: true });
+      await fs.appendFile(
+        path.join(dir, "price-checks.ndjson"),
+        JSON.stringify(record) + "\n",
+      );
+    } catch {
+      this.logger.write("error [FileWriter] Failed to record price check.");
+    }
   }
 
   async restart(enabled: boolean, outputPath: string | null) {

@@ -1,7 +1,9 @@
 import { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { shallowRef, computed, shallowReactive } from "vue";
+import { Host } from "@/web/background/IPC";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
+import { makePriceCheckRecord } from "./price-check-record";
 import {
   SearchResult,
   PricingResult,
@@ -61,6 +63,8 @@ export function useTradeApi() {
       fetchResults.value = _fetchResults;
 
       const _searchId = searchId;
+      // filters are mutable in the UI: keep the ones this search runs with
+      const _stats = stats.map((stat) => ({ ...stat }));
       const request = createTradeRequest(filters, stats, item);
       const _searchResult = await requestTradeResultList(
         request,
@@ -123,6 +127,21 @@ export function useTradeApi() {
         }
       }
       await fetchMore();
+
+      if (_searchId !== searchId) return;
+      const record = makePriceCheckRecord(
+        item,
+        filters,
+        _stats,
+        _searchResult.total,
+        groupedResults.value,
+      );
+      if (record) {
+        Host.sendEvent({
+          name: "CLIENT->MAIN::write-data",
+          payload: { action: "price-check", record },
+        });
+      }
     } catch (err) {
       error.value = (err as Error).message;
     }

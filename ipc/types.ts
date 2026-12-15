@@ -242,7 +242,27 @@ type IpcWriteToFile = Event<
       data: ClientLogEvent;
       close: boolean;
     }
+  | {
+      action: "price-check";
+      record: PriceCheckRecord;
+    }
 >;
+
+/**
+ * One finished magic/rare price check. Appended to apt-data/price-checks.ndjson,
+ * where POE2Radar (shanhq96 fork) reads it to learn what kept items sell for.
+ */
+export interface PriceCheckRecord {
+  ts: number;
+  league: string;
+  itemLevel: number;
+  rawText: string;
+  /** enabled stat filters the search ran with */
+  statFilters: number;
+  total: number;
+  /** cheapest listings first, as listed */
+  prices: Array<{ amount: number; currency: string }>;
+}
 
 export type ClientLogEvent =
   | GeneralLogEvent
