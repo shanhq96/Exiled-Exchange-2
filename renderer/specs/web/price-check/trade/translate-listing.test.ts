@@ -42,6 +42,16 @@ describe("listing translation (cmn-Hant)", () => {
       "增加11%攻擊速度",
     ],
     ["11% reduced Attack Speed", "explicit.stat_210067635", "減少11%攻擊速度"],
+    [
+      "7% increased Pack Size in Map",
+      "stat.explicit.stat_2017682521",
+      "增加7%怪物群大小",
+    ],
+    [
+      "7% reduced Pack Size in Map",
+      "stat.explicit.stat_2017682521",
+      "減少7%地圖內的怪物群大小",
+    ],
   ])("translates %s", (text, id, expected) => {
     expect(translateMod(text, [id])).toBe(expected);
   });
@@ -62,14 +72,34 @@ describe("listing translation (cmn-Hant)", () => {
       const source: string[] = result.item.explicitMods ?? [];
       shown.explicitMods?.forEach((line, i) => {
         total += 1;
-        expect(digits(line.text)).toEqual(
-          digits(parseAffixStrings(source[i])),
-        );
+        expect(digits(line.text)).toEqual(digits(parseAffixStrings(source[i])));
         if (!/[\u4e00-\u9fff]/.test(line.text)) left.push(line.text);
       });
     }
     expect(total).toBeGreaterThan(50);
     expect(left.length / total).toBeLessThan(0.1);
+  });
+
+  it("translates mods the way the site sends them now", () => {
+    const mods: Array<{ description: string; hash: string }> = JSON.parse(
+      fs.readFileSync(
+        path.resolve(__dirname, "../../../docs/fetchedMods.json"),
+        "utf8",
+      ),
+    );
+    const left = mods
+      .map((m) => [parseAffixStrings(m.description), m.hash])
+      .filter(([text, hash]) => translateMod(text, [hash]) === text);
+    expect(mods.length).toBeGreaterThan(50);
+    expect(left).toEqual([]);
+    expect(
+      translateMod("30% increased Movement Speed", [
+        "stat.explicit.stat_2250533757",
+      ]),
+    ).toBe("增加30%移動速度");
+    expect(
+      translateMod("+65 to maximum Life", ["stat.explicit.stat_3299347043"]),
+    ).toBe("+65最大生命");
   });
 
   it("translates base, class and requirements", () => {

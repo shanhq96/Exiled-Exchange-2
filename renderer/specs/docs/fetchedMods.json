@@ -1,0 +1,598 @@
+[
+  {
+    "description": "+137 to [Accuracy|Accuracy] Rating",
+    "hash": "stat.implicit.stat_803737631"
+  },
+  {
+    "description": "Adds 1 to 29 [Lightning] damage to [Attack|Attacks]",
+    "hash": "stat.explicit.stat_1754445556"
+  },
+  {
+    "description": "22% increased [Lightning] Damage",
+    "hash": "stat.explicit.stat_2231156303"
+  },
+  {
+    "description": "+102 to maximum Mana",
+    "hash": "stat.explicit.stat_1050105434"
+  },
+  {
+    "description": "+5 to [Strength|Strength]",
+    "hash": "stat.explicit.stat_4080418644"
+  },
+  {
+    "description": "+25% to [Resistances|Fire Resistance]",
+    "hash": "stat.explicit.stat_3372524247"
+  },
+  {
+    "description": "+21% to [Resistances|Lightning Resistance]",
+    "hash": "stat.explicit.stat_1671376347"
+  },
+  {
+    "description": "+7% to all [ElementalDamage|Elemental] [Resistances]",
+    "hash": "stat.implicit.stat_2901986750"
+  },
+  {
+    "description": "Adds 1 to 3 [Physical|Physical] Damage to [Attack|Attacks]",
+    "hash": "stat.explicit.stat_3032590688"
+  },
+  {
+    "description": "25% increased [Cold] Damage",
+    "hash": "stat.explicit.stat_3291658075"
+  },
+  {
+    "description": "+23 to [Intelligence|Intelligence]",
+    "hash": "stat.explicit.stat_328541901"
+  },
+  {
+    "description": "11.1 Life Regeneration per second",
+    "hash": "stat.explicit.stat_3325883026"
+  },
+  {
+    "description": "Gain 15 Mana per enemy killed",
+    "hash": "stat.explicit.stat_1368271171"
+  },
+  {
+    "description": "+20% to [Resistances|Lightning Resistance]",
+    "hash": "stat.implicit.stat_1671376347"
+  },
+  {
+    "description": "+121 to [Evasion] Rating",
+    "hash": "stat.explicit.stat_2144192055"
+  },
+  {
+    "description": "21% increased [ItemRarity|Rarity of Items] found",
+    "hash": "stat.explicit.stat_3917489142"
+  },
+  {
+    "description": "+10 to [Dexterity|Dexterity]",
+    "hash": "stat.explicit.stat_3261801346"
+  },
+  {
+    "description": "10% increased Cast Speed",
+    "hash": "stat.explicit.stat_2891184298"
+  },
+  {
+    "description": "+14% to [Resistances|Chaos Resistance]",
+    "hash": "stat.explicit.stat_2923486259"
+  },
+  {
+    "description": "+27% to [Resistances|Fire Resistance]",
+    "hash": "stat.implicit.stat_3372524247"
+  },
+  {
+    "description": "21% increased [Chaos] Damage",
+    "hash": "stat.explicit.stat_736967255"
+  },
+  {
+    "description": "41% increased Mana Regeneration Rate",
+    "hash": "stat.explicit.stat_789117908"
+  },
+  {
+    "description": "+22 to maximum Mana",
+    "hash": "stat.implicit.stat_1050105434"
+  },
+  {
+    "description": "Adds 2 to 3 [Fire] damage to [Attack|Attacks]",
+    "hash": "stat.explicit.stat_1573130764"
+  },
+  {
+    "description": "+132 to [Accuracy|Accuracy] Rating",
+    "hash": "stat.explicit.stat_803737631"
+  },
+  {
+    "description": "+24% to [Resistances|Cold Resistance]",
+    "hash": "stat.explicit.stat_4220027924"
+  },
+  {
+    "description": "7% increased Cast Speed",
+    "hash": "stat.implicit.stat_2891184298"
+  },
+  {
+    "description": "+3% to all [ElementalDamage|Elemental] [Resistances]",
+    "hash": "stat.explicit.stat_2901986750"
+  },
+  {
+    "description": "+33% to [Resistances|Cold Resistance]",
+    "hash": "stat.crafted.stat_4220027924"
+  },
+  {
+    "description": "+25% to [Resistances|Cold Resistance]",
+    "hash": "stat.implicit.stat_4220027924"
+  },
+  {
+    "description": "+11 to all [Attributes|Attributes]",
+    "hash": "stat.explicit.stat_1379411836"
+  },
+  {
+    "description": "Grants 1 additional Skill Slot",
+    "hash": "stat.implicit.stat_958696139"
+  },
+  {
+    "description": "+51 to maximum Life",
+    "hash": "stat.explicit.stat_3299347043"
+  },
+  {
+    "description": "Gain 38 Life per enemy killed",
+    "hash": "stat.explicit.stat_3695891184"
+  },
+  {
+    "description": "+14% to [Resistances|Fire Resistance]",
+    "hash": "stat.rune.stat_3372524247"
+  },
+  {
+    "description": "[ShamanOnlyMods|Bonded]: +20 to maximum Life",
+    "hash": "stat.rune.stat_2280525771"
+  },
+  {
+    "description": "[ShamanOnlyMods|Bonded]: +20 to maximum Mana",
+    "hash": "stat.rune.stat_2926029365"
+  },
+  {
+    "description": "15% increased Movement Speed",
+    "hash": "stat.explicit.stat_2250533757"
+  },
+  {
+    "description": "+11 to maximum [EnergyShield|Energy Shield]",
+    "hash": "stat.explicit.stat_4052037485"
+  },
+  {
+    "description": "11% increased [EnergyShield|Energy Shield]",
+    "hash": "stat.explicit.stat_4015621042"
+  },
+  {
+    "description": "+8 to [StunThreshold|Stun Threshold]",
+    "hash": "stat.explicit.stat_915769802"
+  },
+  {
+    "description": "53% increased [Armour|Armour] and [Evasion|Evasion]",
+    "hash": "stat.explicit.stat_2451402625"
+  },
+  {
+    "description": "Gain [Deflect|Deflection Rating] equal to 17% of [Evasion|Evasion Rating]",
+    "hash": "stat.explicit.stat_3033371881"
+  },
+  {
+    "description": "76% increased [Evasion|Evasion] Rating",
+    "hash": "stat.explicit.stat_124859000"
+  },
+  {
+    "description": "54% reduced [Freeze|Freeze] Duration on you",
+    "hash": "stat.explicit.stat_2160282525"
+  },
+  {
+    "description": "+96 to [Armour|Armour]",
+    "hash": "stat.explicit.stat_3484657501"
+  },
+  {
+    "description": "20% reduced [Attributes|Attribute] Requirements",
+    "hash": "stat.explicit.stat_3639275092"
+  },
+  {
+    "description": "104% increased [Evasion] and [EnergyShield|Energy Shield]",
+    "hash": "stat.explicit.stat_1999113824"
+  },
+  {
+    "description": "38% reduced [Chill|Chill] Duration on you",
+    "hash": "stat.explicit.stat_1874553720"
+  },
+  {
+    "description": "36% increased [Armour|Armour], [Evasion|Evasion] and [EnergyShield|Energy Shield]",
+    "hash": "stat.rune.stat_3523867985"
+  },
+  {
+    "description": "+19% of [Armour|Armour] also applies to [ElementalDamage|Elemental Damage]",
+    "hash": "stat.implicit.stat_3362812763"
+  },
+  {
+    "description": "33% increased [Armour|Armour]",
+    "hash": "stat.explicit.stat_1062208444"
+  },
+  {
+    "description": "+35 to [Armour|Armour]",
+    "hash": "stat.desecrated.stat_3484657501"
+  },
+  {
+    "description": "26% increased [Armour|Armour]",
+    "hash": "stat.desecrated.stat_1062208444"
+  },
+  {
+    "description": "39% increased [Armour|Armour] and [EnergyShield|Energy Shield]",
+    "hash": "stat.explicit.stat_3321629045"
+  },
+  {
+    "description": "+43 to [Spirit|Spirit]",
+    "hash": "stat.desecrated.stat_3981240776"
+  },
+  {
+    "description": "+11% to [Resistances|Chaos Resistance]",
+    "hash": "stat.implicit.stat_2923486259"
+  },
+  {
+    "description": "+124 to [Evasion] Rating",
+    "hash": "stat.explicit.stat_53045048"
+  },
+  {
+    "description": "47% reduced Duration of [Bleeding] on You",
+    "hash": "stat.explicit.stat_1692879867"
+  },
+  {
+    "description": "[Intimidate] enemies when they [Hit] you",
+    "hash": "stat.implicit.stat_2163604775"
+  },
+  {
+    "description": "+45 to [Spirit|Spirit]",
+    "hash": "stat.explicit.stat_3981240776"
+  },
+  {
+    "description": "+43% of [Armour|Armour] also applies to [ElementalDamage|Elemental Damage]",
+    "hash": "stat.explicit.stat_3362812763"
+  },
+  {
+    "description": "You are Immune to Bleeding",
+    "hash": "stat.implicit.stat_1133045724"
+  },
+  {
+    "description": "50% reduced [Ignite|Ignite] Duration on you",
+    "hash": "stat.explicit.stat_986397080"
+  },
+  {
+    "description": "Regenerate 1.83% of maximum Life per second",
+    "hash": "stat.implicit.stat_836936635"
+  },
+  {
+    "description": "+151 to maximum Life",
+    "hash": "stat.desecrated.stat_3299347043"
+  },
+  {
+    "description": "12% [FasterESRechargeStart|faster start of Energy Shield Recharge]",
+    "hash": "stat.explicit.stat_1782086450"
+  },
+  {
+    "description": "18% increased [BuffMagnitude|Magnitude] of [DamagingAilments|Damaging Ailments] you inflict with [Critical|Critical Hits]",
+    "hash": "stat.explicit.stat_440490623"
+  },
+  {
+    "description": "[Shade|Shades] have 12% increased maximum Life",
+    "hash": "stat.explicit.stat_3725547027"
+  },
+  {
+    "description": "Add 12% of maximum [EnergyShield|Energy Shield] to your [StunThreshold|Stun Threshold]",
+    "hash": "stat.explicit.stat_3102607795"
+  },
+  {
+    "description": "9% increased Damage while [Shapeshift|Shapeshifted]",
+    "hash": "stat.explicit.stat_2440073079"
+  },
+  {
+    "description": "[Hazard|Hazards] have 5% [Surpassing|Surpassing Chance] to [Rearm]",
+    "hash": "stat.explicit.stat_3459470913"
+  },
+  {
+    "description": "[Offering|Offerings] have 16% increased Maximum Life",
+    "hash": "stat.explicit.stat_3787460122"
+  },
+  {
+    "description": "10% increased Damage with [Dagger|Daggers]",
+    "hash": "stat.explicit.stat_3586984690"
+  },
+  {
+    "description": "[Debuff|Debuffs] on you expire 7% faster",
+    "hash": "stat.explicit.stat_1238227257"
+  },
+  {
+    "description": "9% increased [Accuracy] Rating",
+    "hash": "stat.explicit.stat_624954515"
+  },
+  {
+    "description": "21% increased [Shock] Duration",
+    "hash": "stat.explicit.stat_3668351662"
+  },
+  {
+    "description": "10% increased Life Recovery from [Flask|Flasks]",
+    "hash": "stat.explicit.stat_821241191"
+  },
+  {
+    "description": "12% increased maximum [EnergyShield|Energy Shield]",
+    "hash": "stat.explicit.stat_2482852589"
+  },
+  {
+    "description": "[Minion|Minions] have 17% increased [CriticalDamageBonus|Critical Damage Bonus]",
+    "hash": "stat.explicit.stat_1854213750"
+  },
+  {
+    "description": "[Trigger|Triggered] [Spell|Spells] deal 13% increased [Spell] Damage",
+    "hash": "stat.explicit.stat_3067892458"
+  },
+  {
+    "description": "11% increased [Trap] Damage",
+    "hash": "stat.explicit.stat_2941585404"
+  },
+  {
+    "description": "+1% to [MaximumResistances|Maximum Cold Resistance]",
+    "hash": "stat.explicit.stat_3676141501"
+  },
+  {
+    "description": "15% increased [Flammability] [BuffMagnitude|Magnitude]",
+    "hash": "stat.explicit.stat_2968503605"
+  },
+  {
+    "description": "Damage [Penetration|Penetrates] 6% [Resistances|Cold Resistance]",
+    "hash": "stat.explicit.stat_3417711605"
+  },
+  {
+    "description": "3% of Damage taken [Recoup|Recouped] as Life",
+    "hash": "stat.explicit.stat_1444556985"
+  },
+  {
+    "description": "17% increased [StunThreshold|Stun Threshold] if you haven't been [Stun|Stunned] [Recently]",
+    "hash": "stat.explicit.stat_1405298142"
+  },
+  {
+    "description": "9% increased [Attack] Damage",
+    "hash": "stat.explicit.stat_2843214518"
+  },
+  {
+    "description": "12% increased Damage while you have an active [Charm|Charm]",
+    "hash": "stat.explicit.stat_627767961"
+  },
+  {
+    "description": "15% increased [AilmentThreshold|Elemental Ailment Threshold]",
+    "hash": "stat.explicit.stat_3544800472"
+  },
+  {
+    "description": "12% increased Damage with [Hit|Hits] against [Rarity|Rare and Unique] Enemies",
+    "hash": "stat.explicit.stat_1852872083"
+  },
+  {
+    "description": "[Companion|Companions] have 18% increased maximum Life",
+    "hash": "stat.explicit.stat_1805182458"
+  },
+  {
+    "description": "Adds a [ContainsExpedition|Kalguuran Expedition] to a Map \n10 uses remaining",
+    "hash": "stat.implicit.stat_1714888636"
+  },
+  {
+    "description": "Map contains 3 additional [Rarity|Rare] Chests",
+    "hash": "stat.explicit.stat_231864447"
+  },
+  {
+    "description": "8% increased [ContainsExpedition|Expedition] Explosive Area of Effect in Map",
+    "hash": "stat.explicit.stat_3039133122"
+  },
+  {
+    "description": "Map contains 22% increased number of [Runic] Monster Markers",
+    "hash": "stat.explicit.stat_1640965354"
+  },
+  {
+    "description": "14% increased Experience gain in Map",
+    "hash": "stat.explicit.stat_57434274"
+  },
+  {
+    "description": "7% increased Pack Size in Map",
+    "hash": "stat.explicit.stat_2017682521"
+  },
+  {
+    "description": "[ContainsExpedition|Expeditions] contain 2 buried [Strongbox|Strongboxes] in Map",
+    "hash": "stat.explicit.stat_181823691"
+  },
+  {
+    "description": "35% increased Gold found in Map",
+    "hash": "stat.explicit.stat_1276056105"
+  },
+  {
+    "description": "Monsters from [ContainsExpedition2|Verisium Remnants] drop 23% increased Verisium",
+    "hash": "stat.explicit.stat_3520418269"
+  },
+  {
+    "description": "Map has 79% increased chance to contain [Shrine|Shrines]",
+    "hash": "stat.explicit.stat_689816330"
+  },
+  {
+    "description": "[ContainsExpedition|Expeditions] contain 2 [ExpeditionVaalRelic|Vaal Relics] in Map",
+    "hash": "stat.explicit.stat_2852112245"
+  },
+  {
+    "description": "Map has 30% increased [Rarity|Magic] Monsters",
+    "hash": "stat.explicit.stat_3873704640"
+  },
+  {
+    "description": "Map contains an additional [StoneSummoningCircle|Summoning Circle]",
+    "hash": "stat.explicit.stat_2839545956"
+  },
+  {
+    "description": "40% increased Quantity of [Waystone|Waystones] found in Map",
+    "hash": "stat.explicit.stat_2777224821"
+  },
+  {
+    "description": "Map has 35% increased number of [Rarity|Rare] Monsters",
+    "hash": "stat.explicit.stat_3793155082"
+  },
+  {
+    "description": "Map contains 1 additional [AzmeriSpirit|Azmeri Spirit]",
+    "hash": "stat.explicit.stat_358129101"
+  },
+  {
+    "description": "[ContainsExpedition|Expeditions] have +39% [Surpassing] chance to Duplicate [Runic] Monsters in Map",
+    "hash": "stat.explicit.stat_779964546"
+  },
+  {
+    "description": "Monsters have 15% increased [MonsterEffectiveness|Effectiveness]",
+    "hash": "stat.explicit.stat_2065500219"
+  },
+  {
+    "description": "The first 2 unearthed [Runic|Runic Monsters] will be [Rarity|Rare] Monsters in Map",
+    "hash": "stat.explicit.stat_3963944561"
+  },
+  {
+    "description": "10% increased [Rarity] of Items found in Map",
+    "hash": "stat.explicit.stat_2306002879"
+  },
+  {
+    "description": "Map has 72% increased chance to contain [RogueExile|Rogue Exiles]",
+    "hash": "stat.explicit.stat_1352729973"
+  },
+  {
+    "description": "25% increased [Melee] [Strike] Range with this weapon",
+    "hash": "stat.implicit.stat_548198834"
+  },
+  {
+    "description": "44% increased [Physical] Damage",
+    "hash": "stat.explicit.stat_1509134228"
+  },
+  {
+    "description": "+81 to [Accuracy|Accuracy] Rating",
+    "hash": "stat.explicit.stat_691932474"
+  },
+  {
+    "description": "+11% to [CriticalDamageBonus|Critical Damage Bonus]",
+    "hash": "stat.explicit.stat_2694482655"
+  },
+  {
+    "description": "Causes 47% increased [Stun|Stun] Buildup",
+    "hash": "stat.explicit.stat_791928121"
+  },
+  {
+    "description": "+2 to Level of all [Physical|Physical] [Spell|Spell] Skills",
+    "hash": "stat.fractured.stat_1600707273"
+  },
+  {
+    "description": "[Gain] 32% of Damage as Extra [Fire] Damage",
+    "hash": "stat.explicit.stat_3015669065"
+  },
+  {
+    "description": "[Gain] 33% of Damage as Extra [Cold] Damage",
+    "hash": "stat.explicit.stat_2505884597"
+  },
+  {
+    "description": "57% increased [Critical|Critical Hit Chance] for [Spell|Spells]",
+    "hash": "stat.crafted.stat_737908626"
+  },
+  {
+    "description": "18% increased [Physical] Damage",
+    "hash": "stat.rune.stat_1509134228"
+  },
+  {
+    "description": "[ShamanOnlyMods|Bonded]: 20% increased effect of [ArmourBreak|Fully Broken Armour]",
+    "hash": "stat.rune.stat_1039491398"
+  },
+  {
+    "description": "+19 to [Intelligence|Intelligence]",
+    "hash": "stat.fractured.stat_328541901"
+  },
+  {
+    "description": "Adds 2 to 82 [Lightning|Lightning] Damage",
+    "hash": "stat.explicit.stat_3336890334"
+  },
+  {
+    "description": "Adds 9 to 16 [Physical|Physical] Damage",
+    "hash": "stat.desecrated.stat_1940865751"
+  },
+  {
+    "description": "[ParriedDebuff|Parried] [Debuff] lasts for an additional +1 second",
+    "hash": "stat.implicit.stat_1156833964"
+  },
+  {
+    "description": "Adds 5 to 7 [Fire|Fire] Damage",
+    "hash": "stat.explicit.stat_709508406"
+  },
+  {
+    "description": "8% increased [Attack] Speed",
+    "hash": "stat.explicit.stat_210067635"
+  },
+  {
+    "description": "Grants 2 Life per Enemy [Hit]",
+    "hash": "stat.explicit.stat_821021828"
+  },
+  {
+    "description": "[ArmourBreak|Breaks] 194 [Armour] on [Hit|Hit]",
+    "hash": "stat.implicit.stat_289086688"
+  },
+  {
+    "description": "Adds 14 to 17 [Cold|Cold] Damage",
+    "hash": "stat.explicit.stat_1037193709"
+  },
+  {
+    "description": "[LifeLeech|Leeches] 9.77% of [Physical|Physical] Damage as Life",
+    "hash": "stat.explicit.stat_55876295"
+  },
+  {
+    "description": "Adds 20 to 24 [Physical|Physical] Damage",
+    "hash": "stat.explicit.stat_1940865751"
+  },
+  {
+    "description": "5% increased [LightRadius|Light Radius]",
+    "hash": "stat.explicit.stat_1263695895"
+  },
+  {
+    "description": "24% increased [Critical|Critical Hit] Chance",
+    "hash": "stat.explicit.stat_2375316951"
+  },
+  {
+    "description": "[Ignite|Ignites] you inflict [AilmentSpread|spread] to other Enemies that\nstay within 1.5 metres for 0.5 seconds",
+    "hash": "stat.implicit.stat_3314057862"
+  },
+  {
+    "description": "99% increased [ElementalDamage|Elemental] Damage with [Attack|Attacks]",
+    "hash": "stat.explicit.stat_387439868"
+  },
+  {
+    "description": "+3 to Level of all [Trap] Skills",
+    "hash": "stat.explicit.stat_239953100"
+  },
+  {
+    "description": "[Gain] 12% of Damage as Extra [Lightning] Damage",
+    "hash": "stat.rune.stat_3278136794"
+  },
+  {
+    "description": "40% increased [Spell] Damage",
+    "hash": "stat.rune.stat_2974417149"
+  },
+  {
+    "description": "[ShamanOnlyMods|Bonded]: 15% increased [Immobilised|Immobilisation] Buildup",
+    "hash": "stat.rune.stat_1112792773"
+  },
+  {
+    "description": "[ShamanOnlyMods|Bonded]: 30% increased [BuffMagnitude|Magnitude] of [Shock|Shock] you inflict",
+    "hash": "stat.rune.stat_2430860292"
+  },
+  {
+    "description": "+36 to maximum Mana",
+    "hash": "stat.fractured.stat_1050105434"
+  },
+  {
+    "description": "[Gain] 40% of Damage as Extra [Lightning] Damage",
+    "hash": "stat.explicit.stat_3278136794"
+  },
+  {
+    "description": "48% more [Spell] Damage",
+    "hash": "stat.explicit.stat_2886964002"
+  },
+  {
+    "description": "[Trap] [Rearm] time is 4 seconds",
+    "hash": "stat.implicit.stat_3394747091"
+  },
+  {
+    "description": "[Trap|Traps] have 100% [Surpassing|Surpassing Chance] to [Rearm]",
+    "hash": "stat.implicit.stat_138409382"
+  }
+]

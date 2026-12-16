@@ -35,6 +35,9 @@ const REQUIREMENT_NAMES: Record<string, Record<string, string>> = {
 };
 const LEVEL_WORD: Record<string, string> = { "cmn-Hant": "等級" };
 
+const DIRECTION_WORDS: Record<string, { up: RegExp; down: RegExp }> = {
+  "cmn-Hant": { up: /增加|更多/, down: /減少|更少/ },
+};
 function needsTranslation() {
   return (
     AppConfig().language !== "en" &&
@@ -65,7 +68,10 @@ export async function loadListingTranslation(): Promise<void> {
         for (const id of tradeIds(stat)) {
           const en = enById.get(id);
           if (en?.ref === stat.ref) {
-            byId.set(id, { en: en.matchers, local: stat.matchers });
+            const entry = { en: en.matchers, local: stat.matchers };
+            byId.set(id, entry);
+            const number = id.split(".").pop()!;
+            if (!byId.has(number)) byId.set(number, entry);
           }
         }
       }
@@ -94,11 +100,18 @@ export function translateMod(
 ): string {
   if (!isReady()) return text;
   for (const id of ids) {
-    const stat = id && statsById.get(id.split("|")[0]);
+    const stat = id && findStat(id);
     const translated = stat && translateWith(stat, text);
     if (translated) return translated;
   }
   return text;
+}
+
+// "stat.explicit.stat_123" (as the site sends it now), "explicit.stat_123" (as it used to).
+// The same stat number means the same mod whatever its source (explicit, fractured, ...).
+function findStat(id: string): TranslatedStat | undefined {
+  const [known] = id.replace(/^stat\./, "").split("|");
+  return statsById.get(known) ?? statsById.get(known.split(".").pop()!);
 }
 
 function translateWith(stat: TranslatedStat, text: string): string | undefined {
@@ -113,19 +126,32 @@ function translateWith(stat: TranslatedStat, text: string): string | undefined {
 }
 
 function matchRolls(template: string, text: string): string[] | undefined {
-  const pattern = template
-    .trim()
+  const lines = (str: string) => str.trim().replace(/[ \t]+\n/g, "\n");
+  const pattern = lines(template)
     .split("#")
     .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
     .join("([+-]?\\d+(?:\\.\\d+)?)");
-  return new RegExp(`^${pattern}$`).exec(text.trim())?.slice(1);
+  return new RegExp(`^${pattern}$`).exec(lines(text))?.slice(1);
+}
+
+/** A few entries in the stats data have "increased" and "reduced" mixed up. */
+function isOpposite(en: string, local: string): boolean {
+  const words = DIRECTION_WORDS[AppConfig().language];
+  if (!words) return false;
+  const enUp = /\b(increased|more)\b/.test(en);
+  const enDown = /\b(reduced|less)\b/.test(en);
+  const up = words.up.test(local);
+  const down = words.down.test(local);
+  if (enUp === enDown || up === down) return false;
+  return enUp !== up;
 }
 
 function findSameMatcher(en: StatMatcher, idx: number, stat: TranslatedStat) {
   const sameMeaning = (m: StatMatcher | undefined) =>
     m != null &&
     Boolean(m.negate) === Boolean(en.negate) &&
-    countRolls(m.string) === countRolls(en.string);
+    countRolls(m.string) === countRolls(en.string) &&
+    !isOpposite(en.string, m.string);
 
   const exact = (m: StatMatcher | undefined) =>
     sameMeaning(m) && m!.value === en.value;
@@ -157,8 +183,9 @@ export function translateTitle(
 
 /** @returns i18n key of the item class ("One Hand Mace"), or the name as is */
 export function translateItemClass(name: string): string {
+  const category = name.trim() === "Tablet" ? ItemCategory.Tablet : name.trim();
   const tradeId =
-    isReady() && CATEGORY_TO_TRADE_ID.get(name.trim() as ItemCategory);
+    isReady() && CATEGORY_TO_TRADE_ID.get(category as ItemCategory);
   return tradeId ? `item_category.${tradeId.replace(".", "_")}` : name;
 }
 
