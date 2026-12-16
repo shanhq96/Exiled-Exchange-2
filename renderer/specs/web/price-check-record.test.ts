@@ -53,6 +53,23 @@ describe("makePriceCheckRecord", () => {
     });
   });
 
+  it("records how long listings sat unsold and how many sellers there are", () => {
+    const ago = (h: number) =>
+      new Date(Date.now() - h * 3_600_000).toISOString();
+    const record = make(item(), [
+      listing({ accountName: "a", indexed: ago(2) }),
+      listing({ accountName: "b", indexed: ago(120) }),
+      listing({ accountName: "a", indexed: "bad" }),
+    ]);
+    expect(record?.prices.map((p) => p.listedHours)).toEqual([
+      2,
+      120,
+      undefined,
+    ]);
+    expect(record?.sellers).toBe(2);
+    expect(JSON.stringify(record)).not.toContain("accountName");
+  });
+
   it("ignores items the radar cannot learn from", () => {
     const ok = [listing()];
     expect(make(item({ rarity: ItemRarity.Unique }), ok)).toBeNull();

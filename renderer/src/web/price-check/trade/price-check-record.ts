@@ -21,19 +21,31 @@ export function makePriceCheckRecord(
   }
   if (item.isUnidentified || !item.itemLevel || item.stackSize) return null;
 
-  const prices = results
+  const now = Date.now();
+  const listings = results
     .filter((res) => !res.isMine && !res.gone && res.priceAmount > 0)
-    .slice(0, MAX_PRICES)
-    .map((res) => ({ amount: res.priceAmount, currency: res.priceCurrency }));
-  if (!prices.length) return null;
+    .slice(0, MAX_PRICES);
+  if (!listings.length) return null;
+  const prices = listings.map((res) => ({
+    amount: res.priceAmount,
+    currency: res.priceCurrency,
+    listedHours: hoursSince(res.indexed, now),
+  }));
 
   return {
-    ts: Date.now(),
+    ts: now,
     league: filters.trade.league,
     itemLevel: item.itemLevel,
     rawText: item.rawText,
     statFilters: stats.filter((stat) => !stat.disabled).length,
     total,
     prices,
+    sellers: new Set(listings.map((res) => res.accountName)).size,
   };
+}
+
+function hoursSince(iso: string | undefined, now: number): number | undefined {
+  const then = iso ? Date.parse(iso) : NaN;
+  if (Number.isNaN(then)) return undefined;
+  return Math.max(0, Math.round((now - then) / 360_000) / 10);
 }

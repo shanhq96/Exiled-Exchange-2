@@ -556,6 +556,8 @@ export interface PricingResult {
   level?: string;
   gemSockets?: number;
   relativeDate: string;
+  /** ISO time of the listing (or its last price change) */
+  indexed?: string;
   priceAmount: number;
   priceCurrency: string;
   priceCurrencyRank?: number;
@@ -1416,6 +1418,7 @@ export async function requestResults(
         DateTime.fromISO(result.listing.indexed).toRelative({
           style: "short",
         }) ?? "",
+      indexed: result.listing.indexed,
       priceAmount: result.listing.price?.amount ?? 0,
       priceCurrency: result.listing.price?.currency ?? "no price",
       priceCurrencyRank,

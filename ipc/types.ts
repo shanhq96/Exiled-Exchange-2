@@ -261,7 +261,14 @@ export interface PriceCheckRecord {
   statFilters: number;
   total: number;
   /** cheapest listings first, as listed */
-  prices: Array<{ amount: number; currency: string }>;
+  prices: Array<{
+    amount: number;
+    currency: string;
+    /** how long it has been up unsold at this price */
+    listedHours?: number;
+  }>;
+  /** different sellers among `prices` */
+  sellers: number;
 }
 
 export type ClientLogEvent =
