@@ -10,6 +10,7 @@ import {
 import { setProperty as propSet } from "dot-prop";
 import { DateTime } from "luxon";
 import { Host } from "@/web/background/IPC";
+import { AppConfig } from "@/web/Config";
 import {
   TradeResponse,
   Account,
@@ -34,6 +35,14 @@ import {
   usePoeninja,
 } from "@/web/background/Prices";
 import { getCurrencyDetailsId } from "../trends/getDetailsId";
+import {
+  loadListingTranslation,
+  translateGrantedSkill,
+  translateItemClass,
+  translateMod,
+  translateRequirement,
+  translateTitle,
+} from "./translate-listing";
 import { areaLevelByAscendancyPoints } from "../filters/create-item-filters";
 
 export const CATEGORY_TO_TRADE_ID = new Map([
@@ -1334,6 +1343,8 @@ export async function requestResults(
 
   let data = cache.get<FetchResult[]>(resultIds);
 
+  await loadListingTranslation();
+
   if (!data) {
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH);
 
@@ -1417,6 +1428,7 @@ export async function requestResults(
       relativeDate:
         DateTime.fromISO(result.listing.indexed).toRelative({
           style: "short",
+          locale: AppConfig().language,
         }) ?? "",
       indexed: result.listing.indexed,
       priceAmount: result.listing.price?.amount ?? 0,
@@ -1527,13 +1539,11 @@ function parseFetchResult(result: FetchResult): PricingResult["displayItem"] {
   item tags
   */
 
-  const title: string[] = [];
-  if (result.item.name && result.item.name.length > 0) {
-    title.push(result.item.name);
-  }
-  if (result.item.typeLine) {
-    title.push(result.item.typeLine);
-  }
+  const title = translateTitle(
+    result.item.name,
+    result.item.typeLine,
+    result.item.baseType,
+  );
 
   const itemTags = [];
 
@@ -1681,12 +1691,17 @@ function parseModBlock(
   if (typeof translated[0] === "string") {
     return (translated as string[]).map((s, index) => {
       const tier = getTier(index, mods, hashes);
-      return { text: parseAffixStrings(s), color, tier };
+      const ids = hashes?.map(([id]) => id) ?? [];
+      return {
+        text: translateMod(parseAffixStrings(s), [ids[index], ...ids]),
+        color,
+        tier,
+      };
     });
   }
   return (translated as FetchResultMod[]).map((s) => {
     return {
-      text: parseAffixStrings(s.description),
+      text: translateMod(parseAffixStrings(s.description), [s.hash]),
       color,
       tier: getTierV2(s.mods),
     };
@@ -1835,7 +1850,11 @@ function buildNameBlock(
       }
 
       block.push({
-        text: text ?? `${parseAffixStrings(name)} `,
+        text:
+          text ??
+          (values.length
+            ? `${parseAffixStrings(name)} `
+            : translateItemClass(parseAffixStrings(name))),
         // if we have a value, there should only be one probably...
         value: values.length ? values[0][0] : "",
         color: values.length ? values[0][1] : TradeNumberColors.White,
@@ -1883,7 +1902,10 @@ function buildItemProps(
       value = parseAffixStrings(
         `${value}, ${requirements
           .slice(1)
-          .map((r) => `${r.values[0][0]} ${r.name}`)
+          .map(
+            (r) =>
+              `${r.values[0][0]} ${translateRequirement(parseAffixStrings(r.name))}`,
+          )
           .join(", ")}`,
       );
     }
@@ -1891,7 +1913,7 @@ function buildItemProps(
     // do i actually care about this?
     block.push({
       // no colon for req
-      text: `${parseAffixStrings(requirements[0].name)} `,
+      text: `${translateRequirement(parseAffixStrings(requirements[0].name))} `,
       value,
       color: TradeNumberColors.White,
     });
@@ -1905,9 +1927,13 @@ function buildGrantSkillBlock(
   if (!skills || skills.length === 0) return [];
   const block: DisplayItemLine[] = [];
   for (const skill of skills) {
+    const [name, value] = translateGrantedSkill(
+      parseAffixStrings(skill.name),
+      parseAffixStrings(skill.values[0][0]),
+    );
     block.push({
-      text: `${parseAffixStrings(skill.name)}: `,
-      value: parseAffixStrings(skill.values[0][0]),
+      text: `${name}: `,
+      value,
       color: skill.values[0][1],
     });
   }

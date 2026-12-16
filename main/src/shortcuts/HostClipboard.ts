@@ -3,6 +3,10 @@ import type { Logger } from "../RemoteLogger";
 
 const POLL_DELAY = 48;
 const POLL_LIMIT = 500;
+// The game sometimes ignores a copy (seen with omens on Alt + E), so ask again
+// after these delays, and wait longer before giving up.
+const RETRY_COPY_AT = [200, 450];
+const POLL_LIMIT_WITH_RETRY = 900;
 
 // PoE must read clipboard within this timeframe,
 // after that we restore clipboard.
@@ -28,7 +32,8 @@ export class HostClipboard {
     this.shouldRestore = restoreClipboard;
   }
 
-  async readItemText(): Promise<string> {
+  /** @param retryCopy presses the copy keys again when no item text arrived */
+  async readItemText(retryCopy?: () => void): Promise<string> {
     this.elapsed = 0;
     if (this.pollPromise) {
       return await this.pollPromise;
@@ -49,6 +54,9 @@ export class HostClipboard {
       clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
     }
 
+    const limit = retryCopy ? POLL_LIMIT_WITH_RETRY : POLL_LIMIT;
+    let retries = 0;
+
     this.pollPromise = new Promise((resolve, reject) => {
       const poll = () => {
         const textAfter = clipboard.readText();
@@ -58,10 +66,23 @@ export class HostClipboard {
             clipboard.writeText(textBefore);
           }
           this.pollPromise = undefined;
+          if (retries) {
+            this.logger.write(
+              `info [ClipboardPoller] Got item text after ${retries} retries.`,
+            );
+          }
           resolve(textAfter);
         } else {
           this.elapsed += POLL_DELAY;
-          if (this.elapsed < POLL_LIMIT) {
+          if (this.elapsed < limit) {
+            if (
+              retryCopy &&
+              retries < RETRY_COPY_AT.length &&
+              this.elapsed >= RETRY_COPY_AT[retries]
+            ) {
+              retries += 1;
+              retryCopy();
+            }
             setTimeout(poll, POLL_DELAY);
           } else {
             if (this.shouldRestore) {
@@ -70,7 +91,9 @@ export class HostClipboard {
             this.pollPromise = undefined;
 
             if (!isPoeItem(textAfter)) {
-              this.logger.write("warn [ClipboardPoller] No item text found.");
+              this.logger.write(
+                `warn [ClipboardPoller] No item text found (${retries} retries).`,
+              );
             }
             reject(new Error("Reading clipboard timed out"));
           }

@@ -203,10 +203,26 @@ export class Shortcuts {
           } else if (entry.action.type === "copy-item") {
             const { action } = entry;
 
+            // Holding E can repeat as Ctrl + E while we press Ctrl + C below.
+            if (this.clipboard.isPolling) return;
+
             const pressPosition = screen.getCursorScreenPoint();
 
+            // Not for `keepModKeys`: if the user let go of Ctrl meanwhile,
+            // the game would get a bare "C".
+            const retryCopy = entry.keepModKeys
+              ? undefined
+              : () => {
+                  if (this.poeWindow.isActive) {
+                    pressKeysToCopyItemText(
+                      undefined,
+                      this.gameConfig.showModsKey,
+                    );
+                  }
+                };
+
             this.clipboard
-              .readItemText()
+              .readItemText(retryCopy)
               .then((clipboard) => {
                 this.areaTracker.removeListeners();
                 this.server.sendEventTo("last-active", {
