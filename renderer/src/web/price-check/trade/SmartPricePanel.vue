@@ -208,6 +208,9 @@ export default defineComponent({
     }
 
     const verdictClass = computed(() => {
+      // the user's own search left the item's mods out: its price is only a floor
+      if (verdict.value?.loose && verdict.value.row === 0)
+        return "bg-blue-900/60 text-blue-100";
       switch (verdict.value?.kind) {
         case "market":
         case "few":
@@ -251,13 +254,21 @@ export default defineComponent({
       const v = verdict.value;
       if (!v) return "";
       const exact = props.state.rows[0];
+      const tight = props.state.rows.find((row) => row.kind === "tight");
+      const added = tight?.dropped.length ?? 0;
       if (v.loose && v.row === 0) {
-        const tried = props.state.rows.length > 1;
-        return t(tried ? ":say_loose_tried" : ":say_loose", [
+        return t(tight?.skipped ? ":say_loose_budget" : ":say_loose_tried", [
           exact?.total ?? 0,
+          added,
         ]);
       }
-      const why = v.loose ? t(":say_loose_prefix", [exact?.total ?? 0]) : "";
+      const why = v.loose
+        ? t(":say_loose_prefix", [
+            exact?.total ?? 0,
+            added,
+            exact?.cheapest ? price(exact.cheapest) : "—",
+          ])
+        : "";
       return why + reason(v);
     });
 

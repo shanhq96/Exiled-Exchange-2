@@ -565,11 +565,11 @@
     "fold": "hide",
     "unfold": "{0} searches",
     "head_none": "Nothing comparable listed",
-    "row_tight": "Plus your {0} mods ({1} in all)",
+    "row_tight": "Plus the {0} mods you left out ({1} in all)",
     "row_tight_relaxed": "Same, the added mods at least {0}% of yours",
-    "head_loose": "Lowest {0} (search too broad)",
-    "say_loose": "{0} are listed: the cheapest is the floor for the whole kind, not this item. Tick your mods and search again.",
-    "say_loose_tried": "{0} are listed: the cheapest is the floor for the whole kind; with your mods added nothing was found.",
-    "say_loose_prefix": "Your search matches {0}: too broad. "
+    "head_loose": "Price it at least {0}",
+    "say_loose_tried": "Your search leaves out {1} of this item's mods and matches {0}. With them added nothing is listed, so yours should cost more.",
+    "say_loose_prefix": "Your search leaves out {1} of this item's mods ({0} listed, from {2}); this is the price with them. ",
+    "say_loose_budget": "Your search leaves out {1} of this item's mods and matches {0}. Too few searches left to add them; yours may cost more."
   }
 }

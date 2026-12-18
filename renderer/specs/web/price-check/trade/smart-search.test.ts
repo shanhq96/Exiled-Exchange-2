@@ -199,7 +199,7 @@ describe("runes and minor mods", () => {
   });
 });
 
-describe("a search that matches a whole category", () => {
+describe("a search that leaves out the item mods", () => {
   // the magic crossbow: DPS only, 10000 listed from 1 ex
   const crossbow = () => [
     stat("dps", 371, undefined, { tag: FilterTag.Property }),
@@ -229,7 +229,7 @@ describe("a search that matches a whole category", () => {
     expect(rows[2].stats[1].roll!.min).toBe(17);
   });
 
-  it("prices it from the tighter search", () => {
+  it("prices it from the search with its own mods", () => {
     const v = judgeLadder([
       row(10000, 1, "exact"),
       row(6, 800, "tight"),
@@ -258,15 +258,34 @@ describe("a search that matches a whole category", () => {
     });
   });
 
-  it("never calls the category floor a market price", () => {
-    expect(judgeLadder([row(10000, 1, "exact")])).toMatchObject({
+  it("a search with all the item's mods is the market, however many are listed", () => {
+    expect(judgeLadder([row(300, 5, "exact")])).toMatchObject({
       kind: "market",
       row: 0,
-      loose: true,
     });
+    expect(judgeLadder([row(300, 5, "exact")])!.loose).toBeUndefined();
     expect(
       planTighter([stat("dps", 371, undefined, { tag: FilterTag.Property })]),
     ).toHaveLength(1);
+  });
+
+  it("nothing with the mods: the user's own search is only a floor", () => {
+    const v = judgeLadder([
+      row(30, 1, "exact"),
+      row(0, undefined, "tight"),
+      row(0, undefined, "tight_relaxed"),
+    ]);
+    expect(v).toMatchObject({
+      kind: "market",
+      row: 0,
+      loose: true,
+      floor: { amount: 1 },
+    });
+  });
+
+  it("few listed at all: the user's search still gets the mods added", () => {
+    const v = judgeLadder([row(12, 1, "exact"), row(5, 700, "tight")]);
+    expect(v).toMatchObject({ kind: "market", row: 1, loose: true });
   });
 });
 

@@ -76,9 +76,6 @@ export type SmartRowKind =
   | "tight"
   | "tight_relaxed";
 
-/** Past this many listings the cheapest is the floor of the whole category, not this item's price. */
-export const LOOSE_LISTINGS = 100;
-
 export interface SmartPrice {
   amount: number;
   currency: string;
@@ -116,7 +113,8 @@ export type SmartVerdictKind =
 
 export interface SmartVerdict {
   kind: SmartVerdictKind;
-  /** the user's own search was too loose to price the item; the verdict rests on tighter ones */
+  /** the user's search left out the item's own mods, so it priced the kind, not the item: the verdict
+   *  rests on the search with them added back (or on the user's, when that one couldn't say) */
   loose?: boolean;
   /** row the verdict rests on */
   row: number;
@@ -215,7 +213,8 @@ function addable(stat: StatFilter): boolean {
   );
 }
 
-/** Too many listings: try the same search plus the item's own mods, then with those a bit worse. */
+/** The user's search left some of the item's own mods out: try it with them added back, then with
+ *  those a bit worse. Just the user's row when it left nothing out. */
 export function planTighter(stats: StatFilter[]): SmartRow[] {
   const enabled = stats.filter((stat) => !stat.disabled).length;
   const rows: SmartRow[] = [
@@ -298,7 +297,7 @@ export function judgeLadder(rows: SmartRow[]): SmartVerdict | null {
   const exact = rows[0];
   if (exact?.total == null) return null;
   const tight = rows.findIndex((row) => row.kind === "tight");
-  if (exact.total >= LOOSE_LISTINGS) {
+  if (tight > 0) {
     // Judge the tighter searches as if the first were the user's own.
     if (tight > 0 && rows[tight].total != null) {
       const sub = rows.slice(tight).map((row) => ({
@@ -306,7 +305,9 @@ export function judgeLadder(rows: SmartRow[]): SmartVerdict | null {
         kind: row.kind === "tight" ? "exact" : "relaxed",
       })) as SmartRow[];
       const v = judgeLadder(sub);
-      if (v) return { ...v, row: v.row + tight, loose: true };
+      // nothing listed with them: the user's own search still floors the price
+      if (v && v.kind !== "none")
+        return { ...v, row: v.row + tight, loose: true };
     }
     return { kind: "market", row: 0, floor: exact.cheapest, loose: true };
   }
@@ -429,8 +430,10 @@ export function useSmartSearch() {
       return;
     }
     const id = ++runId;
-    const loose = total >= LOOSE_LISTINGS;
-    const rows = loose ? planTighter(stats) : planLadder(stats);
+    // A market for a search without the item's own mods prices the kind, not the item: add them back.
+    const tighter = total >= MARKET_LISTINGS ? planTighter(stats) : [];
+    const loose = tighter.length > 1;
+    const rows = loose ? tighter : planLadder(stats);
     rows[0].total = total;
     rows[0].cheapest = cheapest(results);
     const extra = loose || total < MARKET_LISTINGS ? rows.slice(1) : [];
