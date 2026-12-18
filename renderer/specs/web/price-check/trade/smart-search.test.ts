@@ -3,6 +3,7 @@ import {
   dropOrder,
   judgeLadder,
   planLadder,
+  planTighter,
   SmartRow,
   statLabel,
 } from "@/web/price-check/trade/smart-search";
@@ -195,6 +196,77 @@ describe("runes and minor mods", () => {
       floor: { amount: 12 },
       ceiling: { amount: 45 },
     });
+  });
+});
+
+describe("a search that matches a whole category", () => {
+  // the magic crossbow: DPS only, 10000 listed from 1 ex
+  const crossbow = () => [
+    stat("dps", 371, undefined, { tag: FilterTag.Property }),
+    stat("cdr", 21, 1, { disabled: true }),
+    stat("dex", 31, 1, {
+      disabled: true,
+      tag: FilterTag.Pseudo,
+      statRef: "+# total to Dexterity",
+    }),
+    stat("fire", 178, 1, { disabled: true, hidden: "filters.hide_const_roll" }),
+  ];
+
+  it("adds the item's own mods back, not minor or hidden ones", () => {
+    const rows = planTighter(crossbow());
+    expect(rows.map((r) => r.kind)).toEqual([
+      "exact",
+      "tight",
+      "tight_relaxed",
+    ]);
+    expect(rows[1].stats.map((s) => s.disabled)).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
+    expect(rows[1].kept).toBe(2);
+    expect(rows[2].stats[1].roll!.min).toBe(17);
+  });
+
+  it("prices it from the tighter search", () => {
+    const v = judgeLadder([
+      row(10000, 1, "exact"),
+      row(6, 800, "tight"),
+      { ...row(undefined, undefined, "tight_relaxed"), skipped: "found" },
+    ]);
+    expect(v).toMatchObject({
+      kind: "market",
+      row: 1,
+      loose: true,
+      floor: { amount: 800 },
+    });
+  });
+
+  it("a few with the mods: capped by them, floored by slightly worse", () => {
+    const v = judgeLadder([
+      row(10000, 1, "exact"),
+      row(2, 900, "tight"),
+      row(8, 500, "tight_relaxed"),
+    ]);
+    expect(v).toMatchObject({
+      kind: "few",
+      row: 1,
+      loose: true,
+      ceiling: { amount: 900 },
+      floor: { amount: 500 },
+    });
+  });
+
+  it("never calls the category floor a market price", () => {
+    expect(judgeLadder([row(10000, 1, "exact")])).toMatchObject({
+      kind: "market",
+      row: 0,
+      loose: true,
+    });
+    expect(
+      planTighter([stat("dps", 371, undefined, { tag: FilterTag.Property })]),
+    ).toHaveLength(1);
   });
 });
 

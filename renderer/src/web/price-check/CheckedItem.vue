@@ -155,7 +155,7 @@ export default defineComponent({
       doSearch.value = true;
     }
 
-    // Nothing matched the user's own search but a looser one did: show that one's listings.
+    // Nothing matched the user's own search (or it matched a whole category) but another did: show that one's listings.
     // Both searches are cached, so this costs no request.
     watch(
       () => smart.state.value.verdict,
@@ -164,7 +164,7 @@ export default defineComponent({
         if (
           verdict &&
           verdict.row > 0 &&
-          rows[0]?.total === 0 &&
+          (rows[0]?.total === 0 || verdict.loose) &&
           (rows[verdict.row]?.total ?? 0) > 0
         ) {
           applySmartRow(verdict.row);

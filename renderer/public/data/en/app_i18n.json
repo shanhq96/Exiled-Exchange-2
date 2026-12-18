@@ -564,6 +564,12 @@
     "say_fewer_mods_more": "Nothing close is listed. Without runes, minor mods and {0}, {1} are listed: start here, yours has more.",
     "fold": "hide",
     "unfold": "{0} searches",
-    "head_none": "Nothing comparable listed"
+    "head_none": "Nothing comparable listed",
+    "row_tight": "Plus your {0} mods ({1} in all)",
+    "row_tight_relaxed": "Same, the added mods at least {0}% of yours",
+    "head_loose": "Lowest {0} (search too broad)",
+    "say_loose": "{0} are listed: the cheapest is the floor for the whole kind, not this item. Tick your mods and search again.",
+    "say_loose_tried": "{0} are listed: the cheapest is the floor for the whole kind; with your mods added nothing was found.",
+    "say_loose_prefix": "Your search matches {0}: too broad. "
   }
 }

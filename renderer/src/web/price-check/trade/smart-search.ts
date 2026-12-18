@@ -67,7 +67,17 @@ export function statLabel(stat: StatFilter): string {
   return text;
 }
 
-export type SmartRowKind = "exact" | "relaxed" | "drop" | "core";
+export type SmartRowKind =
+  | "exact"
+  | "relaxed"
+  | "drop"
+  | "core"
+  // the user's search was too loose: the same plus the item's own mods, then those a bit worse
+  | "tight"
+  | "tight_relaxed";
+
+/** Past this many listings the cheapest is the floor of the whole category, not this item's price. */
+export const LOOSE_LISTINGS = 100;
 
 export interface SmartPrice {
   amount: number;
@@ -106,6 +116,8 @@ export type SmartVerdictKind =
 
 export interface SmartVerdict {
   kind: SmartVerdictKind;
+  /** the user's own search was too loose to price the item; the verdict rests on tighter ones */
+  loose?: boolean;
   /** row the verdict rests on */
   row: number;
   /** price the item sells for at least (fewer_mods / better) or around (market / few) */
@@ -189,6 +201,43 @@ function relaxedMin(stat: StatFilter): number | "" | undefined {
  * the same mods a bit worse, then without the mods that matter least. Only while that leaves at
  * least two mods to search for.
  */
+/** A mod of the item the user's search left out, which a tighter search adds back. */
+function addable(stat: StatFilter): boolean {
+  return (
+    stat.disabled &&
+    !stat.hidden &&
+    stat.roll != null &&
+    !stat.roll.isNegated &&
+    !stat.not &&
+    stat.tag !== FilterTag.Not &&
+    stat.tag !== FilterTag.Property &&
+    !isMinor(stat)
+  );
+}
+
+/** Too many listings: try the same search plus the item's own mods, then with those a bit worse. */
+export function planTighter(stats: StatFilter[]): SmartRow[] {
+  const enabled = stats.filter((stat) => !stat.disabled).length;
+  const rows: SmartRow[] = [
+    { kind: "exact", dropped: [], kept: enabled, stats: clone(stats) },
+  ];
+  const added = stats
+    .map((stat, idx) => ({ stat, idx }))
+    .filter(({ stat }) => addable(stat));
+  if (!added.length) return rows;
+  const tight = clone(stats);
+  for (const { idx } of added) tight[idx].disabled = false;
+  const kept = enabled + added.length;
+  const labels = added.map(({ stat }) => statLabel(stat));
+  rows.push({ kind: "tight", dropped: labels, kept, stats: tight });
+  const relaxed = clone(tight);
+  for (const { idx } of added) {
+    if (rolled(relaxed[idx])) relaxed[idx].roll!.min = relaxedMin(relaxed[idx]);
+  }
+  rows.push({ kind: "tight_relaxed", dropped: labels, kept, stats: relaxed });
+  return rows;
+}
+
 export function planLadder(stats: StatFilter[]): SmartRow[] {
   const enabled = stats.filter((stat) => !stat.disabled).length;
   const rows: SmartRow[] = [
@@ -248,6 +297,19 @@ export function planLadder(stats: StatFilter[]): SmartRow[] {
 export function judgeLadder(rows: SmartRow[]): SmartVerdict | null {
   const exact = rows[0];
   if (exact?.total == null) return null;
+  const tight = rows.findIndex((row) => row.kind === "tight");
+  if (exact.total >= LOOSE_LISTINGS) {
+    // Judge the tighter searches as if the first were the user's own.
+    if (tight > 0 && rows[tight].total != null) {
+      const sub = rows.slice(tight).map((row) => ({
+        ...row,
+        kind: row.kind === "tight" ? "exact" : "relaxed",
+      })) as SmartRow[];
+      const v = judgeLadder(sub);
+      if (v) return { ...v, row: v.row + tight, loose: true };
+    }
+    return { kind: "market", row: 0, floor: exact.cheapest, loose: true };
+  }
   if (exact.total >= MARKET_LISTINGS) {
     return { kind: "market", row: 0, floor: exact.cheapest };
   }
@@ -367,13 +429,14 @@ export function useSmartSearch() {
       return;
     }
     const id = ++runId;
-    const rows = planLadder(stats);
+    const loose = total >= LOOSE_LISTINGS;
+    const rows = loose ? planTighter(stats) : planLadder(stats);
     rows[0].total = total;
     rows[0].cheapest = cheapest(results);
-    const extra = total >= MARKET_LISTINGS ? [] : rows.slice(1);
+    const extra = loose || total < MARKET_LISTINGS ? rows.slice(1) : [];
     for (const row of extra) row.total = null;
     publish({
-      rows: total >= MARKET_LISTINGS ? [rows[0]] : rows,
+      rows: extra.length || loose ? rows : [rows[0]],
       verdict: null,
       running: extra.length > 0,
       spent: 0,

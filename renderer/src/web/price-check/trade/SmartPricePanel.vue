@@ -84,7 +84,11 @@
               >{{ t(`:badge_${badge(idx)}`) }}</span
             >
             <div
-              v-if="row.dropped.length && row.kind !== 'relaxed'"
+              v-if="
+                row.dropped.length &&
+                row.kind !== 'relaxed' &&
+                row.kind !== 'tight_relaxed'
+              "
               class="max-w-[16rem] truncate text-xs text-gray-500"
               :title="row.dropped.join('\n')"
             >
@@ -134,6 +138,7 @@ import {
   SmartPrice,
   SmartRow,
   SmartState,
+  SmartVerdict,
 } from "./smart-search";
 
 const SHORT: Record<string, string> = {
@@ -174,6 +179,10 @@ export default defineComponent({
       switch (row.kind) {
         case "exact":
           return t(":row_exact", [row.kept]);
+        case "tight":
+          return t(":row_tight", [row.dropped.length, row.kept]);
+        case "tight_relaxed":
+          return t(":row_tight_relaxed", [Math.round(RELAXED_SHARE * 100)]);
         case "relaxed":
           return t(row.afterMinor ? ":row_relaxed_main" : ":row_relaxed", [
             row.kept,
@@ -191,7 +200,7 @@ export default defineComponent({
 
     function badge(idx: number): "market" | "closest" | undefined {
       const v = verdict.value;
-      if (!v || v.row !== idx) return;
+      if (!v || v.row !== idx || (v.loose && v.row === 0)) return;
       if (v.kind === "market" || v.kind === "minor" || v.kind === "fewer_mods")
         return "market";
       if (v.kind === "better") return "closest";
@@ -217,6 +226,8 @@ export default defineComponent({
       if (!v) return "";
       switch (v.kind) {
         case "market":
+          if (v.loose && v.row === 0)
+            return v.floor ? t(":head_loose", [price(v.floor)]) : "";
           return v.floor ? t(":head_market", [price(v.floor)]) : "";
         case "few":
           return v.floor && v.ceiling
@@ -239,13 +250,24 @@ export default defineComponent({
     const verdictText = computed(() => {
       const v = verdict.value;
       if (!v) return "";
-      const row = props.state.rows[v.row];
       const exact = props.state.rows[0];
+      if (v.loose && v.row === 0) {
+        const tried = props.state.rows.length > 1;
+        return t(tried ? ":say_loose_tried" : ":say_loose", [
+          exact?.total ?? 0,
+        ]);
+      }
+      const why = v.loose ? t(":say_loose_prefix", [exact?.total ?? 0]) : "";
+      return why + reason(v);
+    });
+
+    function reason(v: SmartVerdict) {
+      const row = props.state.rows[v.row];
       switch (v.kind) {
         case "market":
-          return t(":say_market", [exact?.total ?? 0]);
+          return t(":say_market", [row?.total ?? 0]);
         case "few":
-          return t(":say_few", [exact?.total ?? 0]);
+          return t(":say_few", [row?.total ?? 0]);
         case "minor":
           return t(":say_minor", [row?.total ?? 0]);
         case "better":
@@ -258,7 +280,7 @@ export default defineComponent({
         default:
           return t(":say_none");
       }
-    });
+    }
 
     return {
       open,

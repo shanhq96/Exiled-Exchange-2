@@ -284,7 +284,7 @@ export interface PriceCheckRecord {
   }>;
   /** an extra search the smart price check ran on its own: "relaxed" (same mods, lower rolls),
    *  "drop" / "core" (fewer mods) */
-  smart?: "exact" | "relaxed" | "drop" | "core";
+  smart?: "exact" | "relaxed" | "drop" | "core" | "tight" | "tight_relaxed";
 }
 
 export type ClientLogEvent =
