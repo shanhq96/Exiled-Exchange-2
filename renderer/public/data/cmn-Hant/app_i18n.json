@@ -525,5 +525,31 @@
     "save": "儲存",
     "confirm": "確認",
     "clear": "清除已儲存"
+  },
+  "smart_price": {
+    "title": "智慧比價",
+    "trying": "正在試更寬的條件…",
+    "spent": "多試了 {0} 次搜尋",
+    "row_exact": "你的搜尋（{0} 條）",
+    "row_relaxed": "同樣 {0} 條，數值 ≥ 你的 {1}%",
+    "row_drop": "去掉 {0}（{1} 條）",
+    "list_sep": "、",
+    "badge_market": "市場價",
+    "badge_closest": "最接近",
+    "skipped": "略過",
+    "failed": "失敗",
+    "apply_hint": "點一列就用那組條件搜尋",
+    "head_market": "市場價 {0}",
+    "head_range": "建議定價 {0} – {1}",
+    "head_at_most": "最多 {0}",
+    "head_at_least": "建議定價 ≥ {0}",
+    "say_market": "一樣好的有 {0} 件在賣，這是最便宜的。",
+    "say_few": "一樣好的只有 {0} 件在賣：最便宜的是上限，數值略低的是下限。",
+    "say_better": "沒有一樣好的在賣。數值略低的有 {0} 件，從這個價開始，你的更好。",
+    "say_fewer_mods": "沒有相近的在賣。去掉 {0} 後有 {1} 件，從這個價開始，你的還多這些詞綴。",
+    "say_none": "沒有可比的掛單，可能很少見。可以自己放寬條件，或先定高價觀察。",
+    "col_search": "條件",
+    "col_listed": "在賣",
+    "col_cheapest": "最低"
   }
 }

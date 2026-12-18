@@ -13,6 +13,11 @@
       @preset="selectPreset"
       @submit="doSearch = true"
     />
+    <smart-price-panel
+      v-if="tradeAPI === 'trade'"
+      :state="smart.state.value"
+      @apply="applySmartRow"
+    />
     <trade-listing
       v-if="tradeAPI === 'trade' && doSearch"
       ref="tradeService"
@@ -76,7 +81,10 @@ import {
   nextTick,
   computed,
   ComponentPublicInstance,
+  provide,
 } from "vue";
+import SmartPricePanel from "./trade/SmartPricePanel.vue";
+import { useSmartSearch } from "./trade/smart-search";
 import { useI18n } from "vue-i18n";
 import { ItemRarity, ItemCategory, ParsedItem } from "@/parser";
 import TradeListing from "./trade/TradeListing.vue";
@@ -111,6 +119,7 @@ export default defineComponent({
     PricePrediction,
     TradeListing,
     TradeBulk,
+    SmartPricePanel,
     TradeLinks,
     PriceTrend,
     FiltersBlock,
@@ -132,6 +141,8 @@ export default defineComponent({
   setup(props, ctx) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
     const leagues = useLeagues();
+    const smart = useSmartSearch();
+    provide("smart-search", smart);
 
     const presets = ref<{ active: string; presets: FilterPreset[] }>(null!);
     const itemFilters = computed(
@@ -158,6 +169,7 @@ export default defineComponent({
       () => props.item,
       (item, prevItem) => {
         performance.mark("checked-item-item-changed");
+        smart.reset();
         const prevCurrency =
           presets.value != null ? itemFilters.value.trade.currency : null;
 
@@ -358,6 +370,13 @@ export default defineComponent({
         return `https://${getTradeEndpoint()}/trade2/search/poe2/${itemFilters.value.trade.league}?q=${JSON.stringify(createTradeRequest(itemFilters.value, itemStats.value, props.item))}`;
       },
       showItemCheck: computed(() => widget.value.showItemCheck),
+      smart,
+      async applySmartRow(idx: number) {
+        smart.apply(idx, itemStats.value);
+        // the filters changed: let that settle (it stops the search), then search again
+        await nextTick();
+        doSearch.value = true;
+      },
     };
   },
 });

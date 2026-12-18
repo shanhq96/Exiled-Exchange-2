@@ -582,6 +582,56 @@ export interface PricingResult {
   displayItem?: DisplayItem;
   inDemand?: boolean;
   gone?: boolean;
+  /** the listed item's own mods, for POE2Radar's price learning */
+  mods?: ListingMod[];
+}
+
+/** One mod of a listed item: trade stat id, tier as the site shows it ("P1", "S3"), rolled numbers. */
+export interface ListingMod {
+  h: string;
+  t?: string;
+  v: number[];
+}
+
+const MOD_BLOCKS = [
+  "implicit",
+  "explicit",
+  "fractured",
+  "desecrated",
+  "crafted",
+] as const;
+
+function listingMods(result: FetchResult): ListingMod[] | undefined {
+  const out: ListingMod[] = [];
+  const numbers = (text: string) =>
+    (text.match(/[+-]?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  for (const block of MOD_BLOCKS) {
+    const mods = result.item[`${block}Mods`];
+    if (!mods?.length) continue;
+    if (typeof mods[0] === "string") {
+      const hashes = result.item.extended?.hashes?.[block];
+      const meta = result.item.extended?.mods?.[block];
+      (mods as string[]).forEach((text, idx) => {
+        const entry = hashes?.[idx];
+        if (!entry) return;
+        const tier = entry[1]
+          ?.map((i) => meta?.[i]?.tier)
+          .filter((t) => t != null)
+          .join("+");
+        out.push({ h: entry[0], t: tier || undefined, v: numbers(text) });
+      });
+    } else {
+      for (const mod of mods as FetchResultMod[]) {
+        if (!mod.hash) continue;
+        out.push({
+          h: mod.hash,
+          t: getTierV2(mod.mods)?.replace(/ \+ /g, "+"),
+          v: numbers(mod.description),
+        });
+      }
+    }
+  }
+  return out.length ? out : undefined;
 }
 
 export function createTradeRequest(
@@ -1464,6 +1514,7 @@ export async function requestResults(
       displayItem,
       inDemand: result.listing.in_demand,
       gone: result.gone,
+      mods: listingMods(result),
     };
   });
 }
@@ -2167,4 +2218,5 @@ function buildMageBloodNotFilter(
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export const __testExports = {
   parseFetchResult,
+  listingMods,
 };

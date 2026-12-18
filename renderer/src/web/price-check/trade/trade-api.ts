@@ -1,6 +1,7 @@
 import { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
-import { shallowRef, computed, shallowReactive } from "vue";
+import { shallowRef, computed, shallowReactive, inject } from "vue";
+import type { SmartSearch } from "./smart-search";
 import { Host } from "@/web/background/IPC";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import { makePriceCheckRecord } from "./price-check-record";
@@ -18,6 +19,7 @@ const MIN_GROUPED = 10;
 
 export function useTradeApi() {
   let searchId = 0;
+  const smart = inject<SmartSearch | null>("smart-search", null);
   const error = shallowRef<string | null>(null);
   const searchResult = shallowRef<SearchResult | null>(null);
   const fetchResults = shallowRef<PricingResult[]>([]);
@@ -142,6 +144,13 @@ export function useTradeApi() {
           payload: { action: "price-check", record },
         });
       }
+      smart?.afterSearch(
+        filters,
+        _stats,
+        item,
+        _searchResult.total,
+        groupedResults.value,
+      );
     } catch (err) {
       error.value = (err as Error).message;
     }

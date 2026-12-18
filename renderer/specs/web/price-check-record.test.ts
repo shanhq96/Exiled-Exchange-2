@@ -70,6 +70,46 @@ describe("makePriceCheckRecord", () => {
     expect(JSON.stringify(record)).not.toContain("accountName");
   });
 
+  it("records the item's own stats and each listing's mods for the radar", () => {
+    const own = [
+      {
+        tradeId: ["explicit.stat_1"],
+        tag: "explicit",
+        disabled: false,
+        roll: { value: 120, min: 102 },
+        sources: [{ modifier: { info: { tier: 2 } } }],
+      },
+      {
+        tradeId: ["explicit.stat_2"],
+        tag: "explicit",
+        disabled: true,
+        roll: { value: 30, min: "" },
+        sources: [],
+      },
+      {
+        tradeId: ["item.armour"],
+        tag: "property",
+        disabled: false,
+        sources: [],
+      },
+    ] as unknown as StatFilter[];
+    const mods = [{ h: "explicit.stat_1", t: "P2", v: [118] }];
+    const record = makePriceCheckRecord(
+      item(),
+      filters,
+      own,
+      3,
+      [listing({ id: "x1", itemLevel: "81", mods })],
+      "relaxed",
+    );
+    expect(record?.stats).toEqual([
+      { id: "explicit.stat_1", on: true, v: 120, min: 102, t: 2 },
+      { id: "explicit.stat_2", on: false, v: 30, min: undefined, t: undefined },
+    ]);
+    expect(record?.prices[0]).toMatchObject({ id: "x1", itemLevel: 81, mods });
+    expect(record?.smart).toBe("relaxed");
+  });
+
   it("ignores items the radar cannot learn from", () => {
     const ok = [listing()];
     expect(make(item({ rarity: ItemRarity.Unique }), ok)).toBeNull();

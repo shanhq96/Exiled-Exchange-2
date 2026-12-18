@@ -1,0 +1,222 @@
+<template>
+  <div
+    v-if="state.rows.length"
+    class="mb-2 rounded border border-gray-700 bg-gray-900/40 px-2 py-1.5 text-sm"
+  >
+    <div class="mb-1 flex items-baseline gap-2">
+      <span class="font-medium text-gray-200"
+        ><i class="fas fa-wand-magic-sparkles mr-1 text-xs text-gray-400" />{{
+          t(":title")
+        }}</span
+      >
+      <span class="flex-1" />
+      <span v-if="state.running" class="text-xs text-gray-500"
+        ><i class="fas fa-circle-notch fa-spin mr-1" />{{ t(":trying") }}</span
+      >
+      <span v-else-if="state.spent" class="text-xs text-gray-500">{{
+        t(":spent", [state.spent])
+      }}</span>
+    </div>
+
+    <div
+      v-if="verdict"
+      class="mb-1 rounded px-2 py-1 leading-snug"
+      :class="verdictClass"
+    >
+      <div v-if="headline" class="text-base font-medium">{{ headline }}</div>
+      <div class="text-xs opacity-80">{{ verdictText }}</div>
+    </div>
+
+    <table v-if="state.rows.length > 1" class="w-full">
+      <thead>
+        <tr class="text-xs text-gray-500">
+          <th class="pl-1 text-left font-normal">{{ t(":col_search") }}</th>
+          <th class="px-1 text-right font-normal">{{ t(":col_listed") }}</th>
+          <th class="pr-1 text-right font-normal">{{ t(":col_cheapest") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="(row, idx) in state.rows"
+          :key="idx"
+          class="cursor-pointer"
+          :class="
+            idx === state.active
+              ? 'bg-gray-700'
+              : row.skipped
+                ? 'text-gray-500 hover:bg-gray-800'
+                : 'hover:bg-gray-800'
+          "
+          :title="t(':apply_hint')"
+          @click="$emit('apply', idx)"
+        >
+          <td class="py-0.5 pl-1 pr-2">
+            <span>{{ rowLabel(row) }}</span>
+            <span
+              v-if="badge(idx)"
+              class="ml-1 whitespace-nowrap rounded px-1 text-xs"
+              :class="
+                badge(idx) === 'market'
+                  ? 'bg-green-800 text-green-100'
+                  : 'bg-blue-800 text-blue-100'
+              "
+              >{{ t(`:badge_${badge(idx)}`) }}</span
+            >
+          </td>
+          <td class="w-12 whitespace-nowrap px-1 text-right tabular-nums">
+            <i
+              v-if="row.total === null"
+              class="fas fa-circle-notch fa-spin text-xs text-gray-500"
+            />
+            <span v-else-if="row.skipped" class="text-xs">{{
+              t(":skipped")
+            }}</span>
+            <span
+              v-else-if="row.error"
+              class="text-xs text-red-400"
+              :title="row.error"
+              >{{ t(":failed") }}</span
+            >
+            <span v-else>{{ row.total }}</span>
+          </td>
+          <td class="w-24 whitespace-nowrap pl-1 pr-1 text-right tabular-nums">
+            <span v-if="row.cheapest">{{ price(row.cheapest) }}</span>
+            <span v-else class="text-gray-600">—</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div v-if="state.rows.length > 1" class="mt-0.5 px-1 text-xs text-gray-500">
+      <i class="fas fa-arrow-pointer mr-1" />{{ t(":apply_hint") }}
+    </div>
+  </div>
+</template>
+
+<script lang="ts">
+import { computed, defineComponent, PropType } from "vue";
+import { useI18nNs } from "@/web/i18n";
+import {
+  RELAXED_SHARE,
+  SmartPrice,
+  SmartRow,
+  SmartState,
+} from "./smart-search";
+
+const SHORT: Record<string, string> = {
+  exalted: "ex",
+  divine: "div",
+  chaos: "c",
+};
+
+export default defineComponent({
+  emits: ["apply"],
+  props: {
+    state: {
+      type: Object as PropType<SmartState>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const { t } = useI18nNs("smart_price");
+
+    function price(p: SmartPrice) {
+      return `${p.amount} ${SHORT[p.currency] ?? p.currency}`;
+    }
+
+    function shortText(text: string) {
+      const clean = text.replace(/\s+/g, " ").trim();
+      return clean.length > 18 ? `${clean.slice(0, 17)}…` : clean;
+    }
+
+    function rowLabel(row: SmartRow) {
+      switch (row.kind) {
+        case "exact":
+          return t(":row_exact", [row.kept]);
+        case "relaxed":
+          return t(":row_relaxed", [row.kept, Math.round(RELAXED_SHARE * 100)]);
+        default:
+          return t(":row_drop", [
+            row.dropped.map(shortText).join(t(":list_sep")),
+            row.kept,
+          ]);
+      }
+    }
+
+    const verdict = computed(() => props.state.verdict);
+
+    function badge(idx: number): "market" | "closest" | undefined {
+      const v = verdict.value;
+      if (!v || v.row !== idx) return;
+      if (v.kind === "market" || v.kind === "fewer_mods") return "market";
+      if (v.kind === "better") return "closest";
+      return undefined;
+    }
+
+    const verdictClass = computed(() => {
+      switch (verdict.value?.kind) {
+        case "market":
+        case "few":
+          return "bg-green-900/60 text-green-100";
+        case "better":
+        case "fewer_mods":
+          return "bg-blue-900/60 text-blue-100";
+        default:
+          return "bg-gray-800 text-gray-300";
+      }
+    });
+
+    const headline = computed(() => {
+      const v = verdict.value;
+      if (!v) return "";
+      switch (v.kind) {
+        case "market":
+          return v.floor ? t(":head_market", [price(v.floor)]) : "";
+        case "few":
+          return v.floor && v.ceiling
+            ? t(":head_range", [price(v.floor), price(v.ceiling)])
+            : v.ceiling
+              ? t(":head_at_most", [price(v.ceiling)])
+              : "";
+        case "better":
+        case "fewer_mods":
+          return v.floor ? t(":head_at_least", [price(v.floor)]) : "";
+        default:
+          return "";
+      }
+    });
+
+    const verdictText = computed(() => {
+      const v = verdict.value;
+      if (!v) return "";
+      const row = props.state.rows[v.row];
+      const exact = props.state.rows[0];
+      switch (v.kind) {
+        case "market":
+          return t(":say_market", [exact?.total ?? 0]);
+        case "few":
+          return t(":say_few", [exact?.total ?? 0]);
+        case "better":
+          return t(":say_better", [row?.total ?? 0]);
+        case "fewer_mods":
+          return t(":say_fewer_mods", [
+            (row?.dropped ?? []).map(shortText).join(t(":list_sep")),
+            row?.total ?? 0,
+          ]);
+        default:
+          return t(":say_none");
+      }
+    });
+
+    return {
+      t,
+      price,
+      rowLabel,
+      badge,
+      verdict,
+      verdictClass,
+      headline,
+      verdictText,
+    };
+  },
+});
+</script>

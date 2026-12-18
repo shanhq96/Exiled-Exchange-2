@@ -1,7 +1,12 @@
 import type { PriceCheckRecord } from "@ipc/types";
 import { ItemRarity, ParsedItem } from "@/parser";
-import type { ItemFilters, StatFilter } from "../filters/interfaces";
+import {
+  FilterTag,
+  type ItemFilters,
+  type StatFilter,
+} from "../filters/interfaces";
 import type { PricingResult } from "./pathofexile-trade";
+import type { SmartRowKind } from "./smart-search";
 
 const MAX_PRICES = 10;
 
@@ -15,6 +20,7 @@ export function makePriceCheckRecord(
   stats: StatFilter[],
   total: number,
   results: PricingResult[],
+  smart?: SmartRowKind,
 ): PriceCheckRecord | null {
   if (item.rarity !== ItemRarity.Magic && item.rarity !== ItemRarity.Rare) {
     return null;
@@ -27,9 +33,12 @@ export function makePriceCheckRecord(
     .slice(0, MAX_PRICES);
   if (!listings.length) return null;
   const prices = listings.map((res) => ({
+    id: res.id,
     amount: res.priceAmount,
     currency: res.priceCurrency,
     listedHours: hoursSince(res.indexed, now),
+    itemLevel: Number(res.itemLevel) || undefined,
+    mods: res.mods,
   }));
 
   return {
@@ -41,6 +50,18 @@ export function makePriceCheckRecord(
     total,
     prices,
     sellers: new Set(listings.map((res) => res.accountName)).size,
+    stats: stats
+      .filter((stat) => stat.tradeId?.length && stat.tag !== FilterTag.Property)
+      .map((stat) => ({
+        id: stat.tradeId[0],
+        on: !stat.disabled,
+        v: stat.roll?.value,
+        min: typeof stat.roll?.min === "number" ? stat.roll.min : undefined,
+        t: (stat.sources ?? [])
+          .map((src) => src.modifier.info.tier)
+          .find((tier) => tier != null),
+      })),
+    smart,
   };
 }
 

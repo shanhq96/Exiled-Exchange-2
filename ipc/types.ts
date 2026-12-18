@@ -262,13 +262,29 @@ export interface PriceCheckRecord {
   total: number;
   /** cheapest listings first, as listed */
   prices: Array<{
+    /** trade listing id */
+    id?: string;
     amount: number;
     currency: string;
     /** how long it has been up unsold at this price */
     listedHours?: number;
+    itemLevel?: number;
+    /** the listed item's mods: trade stat id, tier ("P1"), rolled numbers */
+    mods?: Array<{ h: string; t?: string; v: number[] }>;
   }>;
   /** different sellers among `prices` */
   sellers: number;
+  /** the checked item's stat filters: trade id, enabled, its value, the searched minimum, tier */
+  stats?: Array<{
+    id: string;
+    on: boolean;
+    v?: number;
+    min?: number;
+    t?: number;
+  }>;
+  /** an extra search the smart price check ran on its own: "relaxed" (same mods, lower rolls),
+   *  "drop" / "core" (fewer mods) */
+  smart?: "exact" | "relaxed" | "drop" | "core";
 }
 
 export type ClientLogEvent =
