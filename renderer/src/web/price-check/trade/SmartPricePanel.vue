@@ -11,7 +11,9 @@
       >
       <span class="flex-1" />
       <span v-if="state.running" class="text-xs text-gray-500"
-        ><i class="fas fa-circle-notch fa-spin mr-1" />{{ t(":trying") }}</span
+        ><i class="fas fa-circle-notch fa-spin mr-1" />{{
+          state.waiting ? t(":waiting", [state.waiting]) : t(":trying")
+        }}</span
       >
       <span v-else-if="state.spent" class="text-xs text-gray-500">{{
         t(":spent", [state.spent])
@@ -68,9 +70,12 @@
               v-if="row.total === null"
               class="fas fa-circle-notch fa-spin text-xs text-gray-500"
             />
-            <span v-else-if="row.skipped" class="text-xs">{{
-              t(":skipped")
-            }}</span>
+            <span
+              v-else-if="row.skipped"
+              class="text-xs"
+              :title="t(`:skipped_${row.skipped}_hint`)"
+              >{{ t(`:skipped_${row.skipped}`) }}</span
+            >
             <span
               v-else-if="row.error"
               class="text-xs text-red-400"
@@ -128,15 +133,24 @@ export default defineComponent({
       return clean.length > 18 ? `${clean.slice(0, 17)}…` : clean;
     }
 
+    function list(texts: string[]) {
+      const shown = texts.slice(0, 3).map(shortText).join(t(":list_sep"));
+      return texts.length > 3 ? t(":list_more", [shown, texts.length]) : shown;
+    }
+
     function rowLabel(row: SmartRow) {
+      if (row.minor) return t(":row_minor", [list(row.dropped), row.kept]);
       switch (row.kind) {
         case "exact":
           return t(":row_exact", [row.kept]);
         case "relaxed":
-          return t(":row_relaxed", [row.kept, Math.round(RELAXED_SHARE * 100)]);
+          return t(row.afterMinor ? ":row_relaxed_main" : ":row_relaxed", [
+            row.kept,
+            Math.round(RELAXED_SHARE * 100),
+          ]);
         default:
-          return t(":row_drop", [
-            row.dropped.map(shortText).join(t(":list_sep")),
+          return t(row.afterMinor ? ":row_drop_more" : ":row_drop", [
+            list(row.dropped),
             row.kept,
           ]);
       }
@@ -147,7 +161,8 @@ export default defineComponent({
     function badge(idx: number): "market" | "closest" | undefined {
       const v = verdict.value;
       if (!v || v.row !== idx) return;
-      if (v.kind === "market" || v.kind === "fewer_mods") return "market";
+      if (v.kind === "market" || v.kind === "minor" || v.kind === "fewer_mods")
+        return "market";
       if (v.kind === "better") return "closest";
       return undefined;
     }
@@ -156,6 +171,7 @@ export default defineComponent({
       switch (verdict.value?.kind) {
         case "market":
         case "few":
+        case "minor":
           return "bg-green-900/60 text-green-100";
         case "better":
         case "fewer_mods":
@@ -177,6 +193,8 @@ export default defineComponent({
             : v.ceiling
               ? t(":head_at_most", [price(v.ceiling)])
               : "";
+        case "minor":
+          return v.floor ? t(":head_minor", [price(v.floor)]) : "";
         case "better":
         case "fewer_mods":
           return v.floor ? t(":head_at_least", [price(v.floor)]) : "";
@@ -195,13 +213,15 @@ export default defineComponent({
           return t(":say_market", [exact?.total ?? 0]);
         case "few":
           return t(":say_few", [exact?.total ?? 0]);
+        case "minor":
+          return t(":say_minor", [row?.total ?? 0]);
         case "better":
           return t(":say_better", [row?.total ?? 0]);
         case "fewer_mods":
-          return t(":say_fewer_mods", [
-            (row?.dropped ?? []).map(shortText).join(t(":list_sep")),
-            row?.total ?? 0,
-          ]);
+          return t(
+            row?.afterMinor ? ":say_fewer_mods_more" : ":say_fewer_mods",
+            [list(row?.dropped ?? []), row?.total ?? 0],
+          );
         default:
           return t(":say_none");
       }

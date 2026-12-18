@@ -4,6 +4,7 @@ import {
   judgeLadder,
   planLadder,
   SmartRow,
+  statLabel,
 } from "@/web/price-check/trade/smart-search";
 import { FilterTag, StatFilter } from "@/web/price-check/filters/interfaces";
 
@@ -103,6 +104,97 @@ describe("planLadder", () => {
     loose.roll!.min = "";
     const rows = planLadder([loose, stat("ms", 30, 1)]);
     expect(rows[1].stats[0].roll!.min).toBe("");
+  });
+});
+
+describe("runes and minor mods", () => {
+  // the crossbow from a real check: 12 filters, nothing listed
+  const crossbow = () => [
+    stat("dps", 344, undefined, { tag: FilterTag.Property }),
+    stat("ammo", 0, undefined, {
+      tag: FilterTag.Implicit,
+      text: "Cannot load or fire Ammunition",
+      roll: undefined,
+    }),
+    stat("dex", 25, undefined, {
+      tag: FilterTag.Pseudo,
+      statRef: "+# total to Dexterity",
+      text: "+# total to Dexterity",
+    }),
+    stat("ignite", 40, undefined, {
+      tag: FilterTag.Augment,
+      text: "#% increased Ignite Magnitude",
+    }),
+    stat("cdr", 21, 3, { text: "#% increased Cooldown Recovery Rate" }),
+    stat("acc", 153, 2, {
+      statRef: "# to Accuracy Rating",
+      text: "+# to Accuracy Rating",
+    }),
+    stat("ele", 100, 2),
+    stat("proj", 4, 2),
+    stat("req", 30, 2, { statRef: "#% increased Attribute Requirements" }),
+  ];
+
+  it("first leaves out the runes and minor mods together", () => {
+    const rows = planLadder(crossbow());
+    expect(rows.map((r) => r.kind)).toEqual([
+      "exact",
+      "drop",
+      "relaxed",
+      "drop",
+    ]);
+    expect(rows[1].minor).toBe(true);
+    expect(rows[1].kept).toBe(5);
+    expect(rows[1].dropped).toEqual([
+      "+25 total to Dexterity",
+      "40% increased Ignite Magnitude",
+      "+153 to Accuracy Rating",
+      "req",
+    ]);
+    // later rows keep them out
+    expect(rows[2].afterMinor).toBe(true);
+    expect(rows[2].stats[3].disabled).toBe(true);
+    expect(rows[3].stats[3].disabled).toBe(true);
+  });
+
+  it("never drops a mod without a roll or a property", () => {
+    const rows = planLadder(crossbow());
+    for (const row of rows) {
+      expect(row.stats[0].disabled).toBe(false);
+      expect(row.stats[1].disabled).toBe(false);
+    }
+    expect(dropOrder(crossbow())).not.toContain(1);
+    expect(dropOrder(crossbow())).not.toContain(0);
+  });
+
+  it("then drops the weakest of the main mods", () => {
+    const rows = planLadder(crossbow());
+    expect(rows[3].dropped).toEqual(["21% increased Cooldown Recovery Rate"]);
+    expect(rows[3].kept).toBe(4);
+  });
+
+  it("shows the item's own numbers", () => {
+    expect(
+      statLabel(stat("life", 120, 1, { text: "+# to maximum Life" })),
+    ).toBe("+120 to maximum Life");
+    expect(
+      statLabel(stat("x", 7, 1, { text: "Adds # to # Fire Damage" })),
+    ).toBe("Adds # to # Fire Damage");
+  });
+
+  it("a market without them is the price", () => {
+    const minor = { ...row(14, 12), minor: true };
+    expect(judgeLadder([row(0, undefined, "exact"), minor])).toMatchObject({
+      kind: "minor",
+      row: 1,
+      floor: { amount: 12 },
+    });
+    // a few as good: the market without them floors it
+    expect(judgeLadder([row(2, 45, "exact"), minor])).toMatchObject({
+      kind: "few",
+      floor: { amount: 12 },
+      ceiling: { amount: 45 },
+    });
   });
 });
 

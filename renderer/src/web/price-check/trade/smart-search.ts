@@ -6,6 +6,7 @@ import { usePoeninja } from "@/web/background/Prices";
 import { FilterTag, ItemFilters, StatFilter } from "../filters/interfaces";
 import { getCurrencyDetailsId } from "../trends/getDetailsId";
 import { RATE_LIMIT_RULES } from "./common";
+import { RateLimiter } from "./RateLimiter";
 import { makePriceCheckRecord } from "./price-check-record";
 import {
   PricingResult,
@@ -22,6 +23,49 @@ export const MAX_EXTRA_SEARCHES = 3;
 export const RELAXED_SHARE = 0.85;
 /** Searches left in every rate window before the ladder stops, so the next item can still be checked. */
 const KEEP_FREE = 2;
+/** Longest the ladder waits for a short rate window to free up before it gives up on a row. */
+const MAX_WAIT_MS = 12_000;
+
+/** Mods that move the price little: buyers ignore them or add them cheaply. */
+const MINOR_REFS = new Set([
+  "# to Strength",
+  "# to Dexterity",
+  "# to Intelligence",
+  "+# total to Strength",
+  "+# total to Dexterity",
+  "+# total to Intelligence",
+  "# to Accuracy Rating",
+  "#% increased Attribute Requirements",
+  "#% increased Light Radius",
+  "# to Stun Threshold",
+  "Gain # Life per enemy killed",
+  "Gain # Mana per enemy killed",
+]);
+
+/** Runes can be swapped by the buyer, and minor mods add little: the first things to leave out. */
+export function isMinor(stat: StatFilter): boolean {
+  return (
+    stat.tag === FilterTag.Augment ||
+    stat.tag === FilterTag.AddedAugment ||
+    MINOR_REFS.has(stat.statRef)
+  );
+}
+
+/** Filters a looser search may leave out. Mods without a roll (a base's fixed implicit) narrow
+ *  nothing, and properties stand for the whole item. */
+function droppable(stat: StatFilter): boolean {
+  return !stat.disabled && stat.tag !== FilterTag.Property && stat.roll != null;
+}
+
+/** The stat as the item shows it: "+26 to Dexterity", not "+# to Dexterity". */
+export function statLabel(stat: StatFilter): string {
+  let text = stat.text.replace(/\s+/g, " ").trim();
+  const value = stat.roll?.value;
+  if (value != null && text.split("#").length === 2) {
+    text = text.replace("#", String(stat.roll!.dp ? value : Math.round(value)));
+  }
+  return text;
+}
 
 export type SmartRowKind = "exact" | "relaxed" | "drop" | "core";
 
@@ -34,6 +78,10 @@ export interface SmartPrice {
 
 export interface SmartRow {
   kind: SmartRowKind;
+  /** leaves out the runes and minor mods */
+  minor?: boolean;
+  /** an earlier row already left the runes and minor mods out of this one too */
+  afterMinor?: boolean;
   /** stat texts this row leaves out */
   dropped: string[];
   /** stats it keeps */
@@ -44,12 +92,14 @@ export interface SmartRow {
   total?: number | null;
   cheapest?: SmartPrice;
   error?: string;
-  skipped?: boolean;
+  /** not searched: "found" once a stricter row had a market, "budget" when searches ran short */
+  skipped?: "found" | "budget";
 }
 
 export type SmartVerdictKind =
   | "market" // the user's own search has a market
   | "few" // a few as good as this item are listed
+  | "minor" // none as good, but listed once runes and minor mods are left out
   | "better" // none as good: slightly worse ones set the floor
   | "fewer_mods" // none close: dropping mods found a market
   | "none"; // nothing comparable listed
@@ -72,6 +122,8 @@ export interface SmartState {
   spent: number;
   /** row the listing below currently shows */
   active: number;
+  /** seconds the ladder waits for the rate limit, while it does */
+  waiting?: number;
 }
 
 const EMPTY: SmartState = {
@@ -98,7 +150,6 @@ function rolled(stat: StatFilter): boolean {
  *  (defences, DPS) and pseudo totals stand for several mods and are kept to the end. */
 export function dropOrder(stats: StatFilter[]): number[] {
   const score = (stat: StatFilter) => {
-    if (stat.tag === FilterTag.Property) return 1000;
     const tiers = stat.sources
       .map((src) => src.modifier.info.tier)
       .filter((tier): tier is number => tier != null);
@@ -110,7 +161,7 @@ export function dropOrder(stats: StatFilter[]): number[] {
   };
   return stats
     .map((stat, idx) => ({ idx, stat }))
-    .filter(({ stat }) => !stat.disabled && stat.tag !== FilterTag.Property)
+    .filter(({ stat }) => droppable(stat))
     .sort((a, b) => score(a.stat) - score(b.stat))
     .map(({ idx }) => idx);
 }
@@ -134,33 +185,59 @@ function relaxedMin(stat: StatFilter): number | "" | undefined {
 }
 
 /**
- * The searches to try after the user's own one, loosest last: the same mods a bit worse, then without
- * the mods that matter least. Only while that leaves at least two mods to search for.
+ * The searches to try after the user's own one, loosest last: without the runes and minor mods,
+ * the same mods a bit worse, then without the mods that matter least. Only while that leaves at
+ * least two mods to search for.
  */
 export function planLadder(stats: StatFilter[]): SmartRow[] {
   const enabled = stats.filter((stat) => !stat.disabled).length;
   const rows: SmartRow[] = [
     { kind: "exact", dropped: [], kept: enabled, stats: clone(stats) },
   ];
-  if (stats.some(rolled)) {
-    const relaxed = clone(stats);
+  let base = stats;
+  let kept = enabled;
+  const minor = stats
+    .map((stat, idx) => ({ stat, idx }))
+    .filter(({ stat }) => droppable(stat) && isMinor(stat));
+  if (minor.length && enabled - minor.length >= 2) {
+    base = clone(stats);
+    for (const { idx } of minor) base[idx].disabled = true;
+    kept = enabled - minor.length;
+    rows.push({
+      kind: "drop",
+      minor: true,
+      dropped: minor.map(({ stat }) => statLabel(stat)),
+      kept,
+      stats: clone(base),
+    });
+  }
+  const afterMinor = base !== stats;
+  if (base.some(rolled)) {
+    const relaxed = clone(base);
     for (const stat of relaxed) {
       if (rolled(stat)) stat.roll!.min = relaxedMin(stat);
     }
-    rows.push({ kind: "relaxed", dropped: [], kept: enabled, stats: relaxed });
+    rows.push({
+      kind: "relaxed",
+      afterMinor,
+      dropped: [],
+      kept,
+      stats: relaxed,
+    });
   }
-  const order = dropOrder(stats);
-  for (let n = 1; n <= 2 && enabled - n >= 2 && n <= order.length; n++) {
-    const fewer = clone(stats);
+  const order = dropOrder(base);
+  for (let n = 1; n <= 2 && kept - n >= 2 && n <= order.length; n++) {
+    const fewer = clone(base);
     const dropped: string[] = [];
     for (const idx of order.slice(0, n)) {
       fewer[idx].disabled = true;
-      dropped.push(fewer[idx].text);
+      dropped.push(statLabel(fewer[idx]));
     }
     rows.push({
-      kind: n === 2 && enabled - n <= 3 ? "core" : "drop",
+      kind: n === 2 && kept - n <= 3 ? "core" : "drop",
+      afterMinor,
       dropped,
-      kept: enabled - n,
+      kept: kept - n,
       stats: fewer,
     });
   }
@@ -178,16 +255,21 @@ export function judgeLadder(rows: SmartRow[]): SmartVerdict | null {
     (row, idx) => idx > 0 && (row.total ?? 0) >= MARKET_LISTINGS,
   );
   const relaxed = rows.findIndex((row) => row.kind === "relaxed");
+  const minor = rows.findIndex((row) => row.minor);
   if (exact.total > 0) {
     // A few as good are listed: they cap the price, the slightly worse ones floor it.
-    const floorRow =
-      relaxed > 0 && rows[relaxed].total ? rows[relaxed] : undefined;
+    const floorRow = [minor, relaxed]
+      .filter((idx) => idx > 0 && (rows[idx].total ?? 0) > 0)
+      .map((idx) => rows[idx])[0];
     return {
       kind: "few",
       row: 0,
       floor: floorRow?.cheapest,
       ceiling: exact.cheapest,
     };
+  }
+  if (minor > 0 && (rows[minor].total ?? 0) > 0) {
+    return { kind: "minor", row: minor, floor: rows[minor].cheapest };
   }
   if (relaxed > 0 && (rows[relaxed].total ?? 0) > 0) {
     return { kind: "better", row: relaxed, floor: rows[relaxed].cheapest };
@@ -202,11 +284,27 @@ export function judgeLadder(rows: SmartRow[]): SmartVerdict | null {
   return { kind: "none", row: 0 };
 }
 
-function hasBudget(): boolean {
-  return [...RATE_LIMIT_RULES.SEARCH, ...RATE_LIMIT_RULES.FETCH].every(
-    (limit) => limit.available > KEEP_FREE || limit.max <= KEEP_FREE + 1,
+/**
+ * How long to wait before the next search, or null to stop. Long windows keep a few searches free
+ * for the next item; short ones refill within seconds, so they are worth waiting for.
+ */
+function budgetWait(): number | null {
+  const limits = [...RATE_LIMIT_RULES.SEARCH, ...RATE_LIMIT_RULES.FETCH];
+  const tight = limits.some(
+    (limit) =>
+      limit.window >= 60 &&
+      limit.max > KEEP_FREE + 1 &&
+      limit.available <= KEEP_FREE,
   );
+  if (tight) return null;
+  const wait = Math.max(
+    RateLimiter.estimateTime(1, RATE_LIMIT_RULES.SEARCH),
+    RateLimiter.estimateTime(1, RATE_LIMIT_RULES.FETCH),
+  );
+  return wait > MAX_WAIT_MS ? null : wait;
 }
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function useSmartSearch() {
   const state = shallowRef<SmartState>({ ...EMPTY });
@@ -280,16 +378,25 @@ export function useSmartSearch() {
       running: extra.length > 0,
       spent: 0,
       active: 0,
+      waiting: undefined,
     });
 
     let spent = 0;
     for (let i = 0; i < extra.length; i++) {
       const row = extra[i];
       if (id !== runId) return;
-      if (!hasBudget()) {
+      let wait = budgetWait();
+      while (wait != null && wait > 0) {
+        publish({ waiting: Math.ceil(wait / 1000) });
+        await sleep(Math.min(wait + 250, 1000));
+        if (id !== runId) return;
+        wait = budgetWait();
+      }
+      publish({ waiting: undefined });
+      if (wait == null) {
         for (const rest of extra.slice(i)) {
           rest.total = undefined;
-          rest.skipped = true;
+          rest.skipped = "budget";
         }
         break;
       }
@@ -334,7 +441,7 @@ export function useSmartSearch() {
         // the strictest market is found; looser searches would only say less
         for (const rest of extra.slice(i + 1)) {
           rest.total = undefined;
-          rest.skipped = true;
+          rest.skipped = "found";
         }
         break;
       }
