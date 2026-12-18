@@ -3,11 +3,19 @@
     v-if="state.rows.length"
     class="mb-2 rounded border border-gray-700 bg-gray-900/40 px-2 py-1.5 text-sm"
   >
-    <div class="mb-1 flex items-baseline gap-2">
-      <span class="font-medium text-gray-200"
+    <div class="flex items-center gap-2">
+      <span class="shrink-0 font-medium text-gray-200"
         ><i class="fas fa-wand-magic-sparkles mr-1 text-xs text-gray-400" />{{
           t(":title")
         }}</span
+      >
+      <!-- folded: the verdict in one line, its reasons on hover -->
+      <span
+        v-if="!open && verdict"
+        class="truncate rounded px-1.5"
+        :class="verdictClass"
+        :title="verdictText"
+        >{{ headline || verdictText }}</span
       >
       <span class="flex-1" />
       <span v-if="state.running" class="text-xs text-gray-500"
@@ -15,21 +23,32 @@
           state.waiting ? t(":waiting", [state.waiting]) : t(":trying")
         }}</span
       >
-      <span v-else-if="state.spent" class="text-xs text-gray-500">{{
+      <span v-else-if="state.spent && open" class="text-xs text-gray-500">{{
         t(":spent", [state.spent])
       }}</span>
+      <button
+        v-if="state.rows.length > 1"
+        class="shrink-0 rounded px-1 text-xs text-gray-400 hover:bg-gray-700"
+        @click="open = !open"
+      >
+        {{ t(open ? ":fold" : ":unfold", [state.rows.length]) }}
+        <i
+          class="fas ml-0.5"
+          :class="open ? 'fa-chevron-up' : 'fa-chevron-down'"
+        />
+      </button>
     </div>
 
     <div
-      v-if="verdict"
-      class="mb-1 rounded px-2 py-1 leading-snug"
+      v-if="verdict && (open || state.rows.length === 1)"
+      class="mb-1 mt-1 rounded px-2 py-1 leading-snug"
       :class="verdictClass"
     >
       <div v-if="headline" class="text-base font-medium">{{ headline }}</div>
       <div class="text-xs opacity-80">{{ verdictText }}</div>
     </div>
 
-    <table v-if="state.rows.length > 1" class="w-full">
+    <table v-if="open && state.rows.length > 1" class="w-full">
       <thead>
         <tr class="text-xs text-gray-500">
           <th class="pl-1 text-left font-normal">{{ t(":col_search") }}</th>
@@ -98,14 +117,17 @@
         </tr>
       </tbody>
     </table>
-    <div v-if="state.rows.length > 1" class="mt-0.5 px-1 text-xs text-gray-500">
+    <div
+      v-if="open && state.rows.length > 1"
+      class="mt-0.5 px-1 text-xs text-gray-500"
+    >
       <i class="fas fa-arrow-pointer mr-1" />{{ t(":apply_hint") }}
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, PropType } from "vue";
+import { computed, defineComponent, PropType, ref } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import {
   RELAXED_SHARE,
@@ -130,6 +152,8 @@ export default defineComponent({
   },
   setup(props) {
     const { t } = useI18nNs("smart_price");
+    // folded by default so the listing below keeps its room; the choice stays for the next items
+    const open = ref(false);
 
     function price(p: SmartPrice) {
       return `${p.amount} ${SHORT[p.currency] ?? p.currency}`;
@@ -205,6 +229,8 @@ export default defineComponent({
         case "better":
         case "fewer_mods":
           return v.floor ? t(":head_at_least", [price(v.floor)]) : "";
+        case "none":
+          return t(":head_none");
         default:
           return "";
       }
@@ -235,6 +261,7 @@ export default defineComponent({
     });
 
     return {
+      open,
       t,
       price,
       rowLabel,

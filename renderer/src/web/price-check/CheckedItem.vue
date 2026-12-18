@@ -1,5 +1,8 @@
 <template>
-  <div v-if="noUniqueSelection" class="layout-column min-h-0 p-4">
+  <div
+    v-if="noUniqueSelection"
+    class="layout-column min-h-0 overflow-y-auto p-4"
+  >
     <filter-name :filters="itemFilters" :item="item" />
     <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
     <!-- <price-trend v-else :item="item" :filters="itemFilters" /> -->
@@ -20,6 +23,7 @@
     />
     <trade-listing
       v-if="tradeAPI === 'trade' && doSearch"
+      style="min-height: 9rem"
       ref="tradeService"
       :filters="itemFilters"
       :stats="itemStats"
