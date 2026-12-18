@@ -31,17 +31,25 @@ def extract_version_from_config():
     return None
 
 
+# A fork's own releases add a suffix ("1.0.104-zhtw.1") that the docs don't carry.
+FORK_SUFFIX = re.compile(r"-zhtw\.\d+$")
+
+
+def base_version(version: str) -> str:
+    return FORK_SUFFIX.sub("", version)
+
+
 def extract_version_from_package_json():
     with open("main/package.json", "r") as file:
         package_data: dict[str, str] = json.load(file)  # pyright: ignore[reportAny]
-    return package_data["version"]
+    return base_version(package_data["version"])
 
 
 def extract_version_from_package_lock():
     with open("main/package-lock.json", "r") as file:
         package_lock_data: dict[str, dict[str, dict[str, str]]] = json.load(file)  # pyright: ignore[reportAny]
-    top_version = package_lock_data["version"]
-    packages_version = package_lock_data["packages"][""]["version"]
+    top_version = base_version(package_lock_data["version"])
+    packages_version = base_version(package_lock_data["packages"][""]["version"])
     return top_version, packages_version
 
 

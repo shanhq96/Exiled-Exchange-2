@@ -11,6 +11,8 @@ on:
 
 jobs:
   deploy:
+    # Pages is only set up on the original repository; forks skip the deploy.
+    if: github.repository == 'Kvan7/Exiled-Exchange-2'
     runs-on: ubuntu-latest
     permissions:
       pages: write
