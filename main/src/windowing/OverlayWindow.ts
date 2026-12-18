@@ -49,6 +49,9 @@ export class OverlayWindow {
         allowRunningInsecureContent: false,
         webviewTag: true,
         spellcheck: false,
+        // The overlay sits behind the game's focus most of the time; throttled timers would hold
+        // rate-limit slots and the smart price check's waits until the user clicks the window.
+        backgroundThrottling: false,
       },
     });
 

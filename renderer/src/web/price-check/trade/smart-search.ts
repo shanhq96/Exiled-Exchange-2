@@ -464,7 +464,8 @@ export function useSmartSearch() {
       let wait = budgetWait();
       while (wait != null && wait > 0) {
         publish({ waiting: Math.ceil(wait / 1000) });
-        await sleep(Math.min(wait + 250, 1000));
+        // one timer for the whole wait: a chain of short ones is what a hidden window throttles
+        await sleep(wait + 250);
         if (id !== runId) return;
         wait = budgetWait();
       }
