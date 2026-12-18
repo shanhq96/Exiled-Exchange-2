@@ -347,22 +347,32 @@ export function judgeLadder(rows: SmartRow[]): SmartVerdict | null {
   return { kind: "none", row: 0 };
 }
 
+/** Searches the ladder leaves free in a long rate window (minutes to hours) for the user's own
+ *  checks: a quarter of it, at least KEEP_FREE. 30 per 5 min keeps 8; 600 per 6 h keeps 150. */
+export function reserveOf(limit: { max: number }): number {
+  return Math.max(KEEP_FREE, Math.ceil(limit.max * 0.25));
+}
+
 /**
- * How long to wait before the next search, or null to stop. Long windows keep a few searches free
- * for the next item; short ones refill within seconds, so they are worth waiting for.
+ * How long to wait before the next search, or null to stop. Long windows keep a share free for the
+ * user's next items. Short ones (seconds) refill quickly: wait until one stays free after this
+ * search too, so the user's next check never has to wait behind the ladder.
  */
-function budgetWait(): number | null {
-  const limits = [...RATE_LIMIT_RULES.SEARCH, ...RATE_LIMIT_RULES.FETCH];
+export function budgetWait(
+  search: Iterable<RateLimiter> = RATE_LIMIT_RULES.SEARCH,
+  fetch: Iterable<RateLimiter> = RATE_LIMIT_RULES.FETCH,
+): number | null {
+  const limits = [...search, ...fetch];
   const tight = limits.some(
     (limit) =>
       limit.window >= 60 &&
       limit.max > KEEP_FREE + 1 &&
-      limit.available <= KEEP_FREE,
+      limit.available <= reserveOf(limit),
   );
   if (tight) return null;
   const wait = Math.max(
-    RateLimiter.estimateTime(1, RATE_LIMIT_RULES.SEARCH),
-    RateLimiter.estimateTime(1, RATE_LIMIT_RULES.FETCH),
+    RateLimiter.estimateTime(2, search),
+    RateLimiter.estimateTime(2, fetch),
   );
   return wait > MAX_WAIT_MS ? null : wait;
 }

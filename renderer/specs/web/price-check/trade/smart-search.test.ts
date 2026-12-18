@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import {
+  budgetWait,
   dropOrder,
   judgeLadder,
   planLadder,
@@ -333,5 +335,33 @@ describe("judgeLadder", () => {
 
   it("waits for the user's search", () => {
     expect(judgeLadder([row(undefined, undefined, "exact")])).toBeNull();
+  });
+});
+
+describe("search budget", () => {
+  // the trade site's limits: 5 per 12 s, 15 per 62 s, 30 per 302 s
+  const limits = (used: number[]) =>
+    [
+      new RateLimiter(5, 12),
+      new RateLimiter(15, 62),
+      new RateLimiter(30, 302),
+    ].map((rl, i) => {
+      for (let n = 0; n < used[i]; n++) void rl.wait();
+      return rl;
+    });
+
+  it("searches at once when there is room", () => {
+    expect(budgetWait(limits([1, 1, 1]), [])).toBe(0);
+  });
+
+  it("waits rather than take the last search of a short window", () => {
+    const wait = budgetWait(limits([4, 4, 4]), []);
+    expect(wait).toBeGreaterThan(0);
+    expect(wait).toBeLessThanOrEqual(12_000);
+  });
+
+  it("stops while a quarter of a long window is all that is left", () => {
+    expect(budgetWait(limits([0, 0, 22]), [])).toBeNull(); // 8 of 30 left
+    expect(budgetWait(limits([0, 0, 21]), [])).toBe(0); // 9 left
   });
 });
