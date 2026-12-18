@@ -64,6 +64,13 @@
               "
               >{{ t(`:badge_${badge(idx)}`) }}</span
             >
+            <div
+              v-if="row.dropped.length && row.kind !== 'relaxed'"
+              class="max-w-[16rem] truncate text-xs text-gray-500"
+              :title="row.dropped.join('\n')"
+            >
+              {{ row.dropped.join(t(":list_sep")) }}
+            </div>
           </td>
           <td class="w-12 whitespace-nowrap px-1 text-right tabular-nums">
             <i
@@ -139,7 +146,7 @@ export default defineComponent({
     }
 
     function rowLabel(row: SmartRow) {
-      if (row.minor) return t(":row_minor", [list(row.dropped), row.kept]);
+      if (row.minor) return t(":row_minor", [row.dropped.length, row.kept]);
       switch (row.kind) {
         case "exact":
           return t(":row_exact", [row.kept]);
@@ -150,7 +157,7 @@ export default defineComponent({
           ]);
         default:
           return t(row.afterMinor ? ":row_drop_more" : ":row_drop", [
-            list(row.dropped),
+            row.dropped.length,
             row.kept,
           ]);
       }

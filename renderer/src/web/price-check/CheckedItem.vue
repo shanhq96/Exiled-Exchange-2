@@ -144,6 +144,30 @@ export default defineComponent({
     const smart = useSmartSearch();
     provide("smart-search", smart);
 
+    async function applySmartRow(idx: number) {
+      smart.apply(idx, itemStats.value);
+      // the filters changed: let that settle (it stops the search), then search again
+      await nextTick();
+      doSearch.value = true;
+    }
+
+    // Nothing matched the user's own search but a looser one did: show that one's listings.
+    // Both searches are cached, so this costs no request.
+    watch(
+      () => smart.state.value.verdict,
+      (verdict) => {
+        const rows = smart.state.value.rows;
+        if (
+          verdict &&
+          verdict.row > 0 &&
+          rows[0]?.total === 0 &&
+          (rows[verdict.row]?.total ?? 0) > 0
+        ) {
+          applySmartRow(verdict.row);
+        }
+      },
+    );
+
     const presets = ref<{ active: string; presets: FilterPreset[] }>(null!);
     const itemFilters = computed(
       () =>
@@ -371,12 +395,7 @@ export default defineComponent({
       },
       showItemCheck: computed(() => widget.value.showItemCheck),
       smart,
-      async applySmartRow(idx: number) {
-        smart.apply(idx, itemStats.value);
-        // the filters changed: let that settle (it stops the search), then search again
-        await nextTick();
-        doSearch.value = true;
-      },
+      applySmartRow,
     };
   },
 });
