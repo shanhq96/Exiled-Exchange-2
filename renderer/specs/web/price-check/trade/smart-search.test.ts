@@ -346,7 +346,7 @@ describe("search budget", () => {
       new RateLimiter(15, 62),
       new RateLimiter(30, 302),
     ].map((rl, i) => {
-      for (let n = 0; n < used[i]; n++) void rl.wait();
+      for (let n = 0; n < used[i]; n++) rl.wait().catch(() => undefined);
       return rl;
     });
 
@@ -363,5 +363,9 @@ describe("search budget", () => {
   it("stops while a quarter of a long window is all that is left", () => {
     expect(budgetWait(limits([0, 0, 22]), [])).toBeNull(); // 8 of 30 left
     expect(budgetWait(limits([0, 0, 21]), [])).toBe(0); // 9 left
+  });
+
+  it("doesn't wait forever on the placeholder used before the site sends its limits", () => {
+    expect(budgetWait(limits([1, 1, 1]), [new RateLimiter(1, 5)])).toBe(0);
   });
 });

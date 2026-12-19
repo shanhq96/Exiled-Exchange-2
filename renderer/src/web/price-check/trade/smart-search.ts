@@ -370,10 +370,11 @@ export function budgetWait(
       limit.available <= reserveOf(limit),
   );
   if (tight) return null;
-  const wait = Math.max(
-    RateLimiter.estimateTime(2, search),
-    RateLimiter.estimateTime(2, fetch),
-  );
+  // Only the wait the current usage causes: before the site has sent its limits, a set is one
+  // placeholder (1 per 5 s) that could never fit two, so it would always say "wait 5 s".
+  const avoidable = (set: Iterable<RateLimiter>) =>
+    RateLimiter.estimateTime(2, set) - RateLimiter.estimateTime(2, set, true);
+  const wait = Math.max(avoidable(search), avoidable(fetch));
   return wait > MAX_WAIT_MS ? null : wait;
 }
 
