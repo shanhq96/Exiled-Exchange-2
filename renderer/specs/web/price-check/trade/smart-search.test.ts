@@ -65,16 +65,10 @@ describe("planLadder", () => {
 
   it("tries the same mods a bit worse, then drops the weakest", () => {
     const rows = planLadder(stats);
-    expect(rows.map((r) => r.kind)).toEqual([
-      "exact",
-      "relaxed",
-      "drop",
-      "core",
-    ]);
+    expect(rows.map((r) => r.kind)).toEqual(["exact", "relaxed", "drop"]);
     expect(rows[1].stats.map((s) => s.roll!.min)).toEqual([102, 11, 25, 25]);
     expect(rows[2].dropped).toEqual(["str"]);
-    expect(rows[3].dropped).toEqual(["str", "cold"]);
-    expect(rows[3].kept).toBe(2);
+    expect(rows[2].kept).toBe(3);
   });
 
   it("leaves the user's filters alone", () => {
@@ -140,12 +134,7 @@ describe("runes and minor mods", () => {
 
   it("first leaves out the runes and minor mods together", () => {
     const rows = planLadder(crossbow());
-    expect(rows.map((r) => r.kind)).toEqual([
-      "exact",
-      "drop",
-      "relaxed",
-      "drop",
-    ]);
+    expect(rows.map((r) => r.kind)).toEqual(["exact", "drop", "relaxed"]);
     expect(rows[1].minor).toBe(true);
     expect(rows[1].kept).toBe(5);
     expect(rows[1].dropped).toEqual([
@@ -157,7 +146,6 @@ describe("runes and minor mods", () => {
     // later rows keep them out
     expect(rows[2].afterMinor).toBe(true);
     expect(rows[2].stats[3].disabled).toBe(true);
-    expect(rows[3].stats[3].disabled).toBe(true);
   });
 
   it("never drops a mod without a roll or a property", () => {
@@ -170,10 +158,8 @@ describe("runes and minor mods", () => {
     expect(dropOrder(crossbow())).not.toContain(0);
   });
 
-  it("then drops the weakest of the main mods", () => {
-    const rows = planLadder(crossbow());
-    expect(rows[3].dropped).toEqual(["21% increased Cooldown Recovery Rate"]);
-    expect(rows[3].kept).toBe(4);
+  it("spends at most two extra searches", () => {
+    expect(planLadder(crossbow())).toHaveLength(3);
   });
 
   it("shows the item's own numbers", () => {

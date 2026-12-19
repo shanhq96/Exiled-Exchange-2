@@ -18,7 +18,9 @@ import {
 /** Listings needed before a search is called a market price. */
 export const MARKET_LISTINGS = 5;
 /** Searches the ladder may add after the user's own one. */
-export const MAX_EXTRA_SEARCHES = 3;
+export const MAX_EXTRA_SEARCHES = 2;
+/** The ladder starts only once the user stays on the item this long: checking items in a row spends nothing. */
+const SETTLE_MS = 1_000;
 /** Roll share the "a bit worse" step asks for. */
 export const RELAXED_SHARE = 0.85;
 /** Searches left in every rate window before the ladder stops, so the next item can still be checked. */
@@ -457,7 +459,8 @@ export function useSmartSearch() {
     const rows = loose ? tighter : planLadder(stats);
     rows[0].total = total;
     rows[0].cheapest = cheapest(results);
-    const extra = loose || total < MARKET_LISTINGS ? rows.slice(1) : [];
+    // Any listing as good as the item already caps its price: look further only when none is.
+    const extra = loose || total === 0 ? rows.slice(1) : [];
     for (const row of extra) row.total = null;
     publish({
       rows: extra.length || loose ? rows : [rows[0]],
@@ -468,6 +471,10 @@ export function useSmartSearch() {
       waiting: undefined,
     });
 
+    if (extra.length) {
+      await sleep(SETTLE_MS);
+      if (id !== runId) return;
+    }
     let spent = 0;
     for (let i = 0; i < extra.length; i++) {
       const row = extra[i];
