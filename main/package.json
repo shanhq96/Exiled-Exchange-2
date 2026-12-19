@@ -1,6 +1,6 @@
 {
   "name": "exiled-exchange-2",
-  "version": "1.0.104-zhtw.4",
+  "version": "1.0.104-zhtw.5",
   "private": true,
   "scripts": {
     "dev": "node build/script.mjs",
