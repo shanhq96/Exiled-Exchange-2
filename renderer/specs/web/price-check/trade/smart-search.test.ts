@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import {
   budgetWait,
@@ -333,6 +333,14 @@ describe("judgeLadder", () => {
     ).toMatchObject({ kind: "none" });
   });
 
+  it("nothing found, but the looser searches ran short: not tried, not 'none'", () => {
+    const skipped = { ...row(0, undefined, "relaxed"), total: undefined };
+    skipped.skipped = "budget";
+    expect(judgeLadder([row(0, undefined, "exact"), skipped])).toMatchObject({
+      kind: "untried",
+    });
+  });
+
   it("waits for the user's search", () => {
     expect(judgeLadder([row(undefined, undefined, "exact")])).toBeNull();
   });
@@ -357,6 +365,19 @@ describe("search budget", () => {
   it("waits rather than take the last search of a short window", () => {
     const wait = budgetWait(limits([4, 4, 4]), []);
     expect(wait).toBeGreaterThan(0);
+    expect(wait).toBeLessThanOrEqual(12_000);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("waits for a long window when its oldest searches are about to age out", () => {
+    vi.useFakeTimers();
+    const used = limits([0, 0, 22]); // 8 of 30 left
+    vi.advanceTimersByTime(290_000); // the 22 age out 12 s from now
+    const wait = budgetWait(used, []);
+    expect(wait).toBeGreaterThan(10_000);
     expect(wait).toBeLessThanOrEqual(12_000);
   });
 

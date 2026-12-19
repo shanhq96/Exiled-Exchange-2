@@ -245,6 +245,8 @@ export default defineComponent({
           return v.floor ? t(":head_at_least", [price(v.floor)]) : "";
         case "none":
           return t(":head_none");
+        case "untried":
+          return t(":head_untried");
         default:
           return "";
       }
@@ -288,6 +290,8 @@ export default defineComponent({
             row?.afterMinor ? ":say_fewer_mods_more" : ":say_fewer_mods",
             [list(row?.dropped ?? []), row?.total ?? 0],
           );
+        case "untried":
+          return t(":say_untried");
         default:
           return t(":say_none");
       }

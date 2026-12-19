@@ -570,6 +570,8 @@
     "head_loose": "Price it at least {0}",
     "say_loose_tried": "Your search leaves out {1} of this item's mods and matches {0}. With them added nothing is listed, so yours should cost more.",
     "say_loose_prefix": "Your search leaves out {1} of this item's mods ({0} listed, from {2}); this is the price with them. ",
-    "say_loose_budget": "Your search leaves out {1} of this item's mods and matches {0}. Too few searches left to add them; yours may cost more."
+    "say_loose_budget": "Your search leaves out {1} of this item's mods and matches {0}. Too few searches left to add them; yours may cost more.",
+    "head_untried": "Looser searches not tried yet",
+    "say_untried": "Your search found nothing and searches ran short, so the looser ones didn't run. That doesn't mean nothing is listed: click a row below in a moment to search it."
   }
 }

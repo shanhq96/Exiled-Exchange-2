@@ -23,8 +23,9 @@ export const MAX_EXTRA_SEARCHES = 3;
 export const RELAXED_SHARE = 0.85;
 /** Searches left in every rate window before the ladder stops, so the next item can still be checked. */
 const KEEP_FREE = 2;
-/** Longest the ladder waits for a short rate window to free up before it gives up on a row. */
-const MAX_WAIT_MS = 12_000;
+/** Longest the ladder waits for searches to free up before it gives up on a row. Waiting is free:
+ *  checking the next item cancels it before it spends anything. */
+const MAX_WAIT_MS = 60_000;
 
 /** Mods that move the price little: buyers ignore them or add them cheaply. */
 const MINOR_REFS = new Set([
@@ -109,6 +110,7 @@ export type SmartVerdictKind =
   | "minor" // none as good, but listed once runes and minor mods are left out
   | "better" // none as good: slightly worse ones set the floor
   | "fewer_mods" // none close: dropping mods found a market
+  | "untried" // nothing found, but the looser searches didn't run (searches ran short)
   | "none"; // nothing comparable listed
 
 export interface SmartVerdict {
@@ -344,7 +346,10 @@ export function judgeLadder(rows: SmartRow[]): SmartVerdict | null {
   if (any > 0) {
     return { kind: "fewer_mods", row: any, floor: rows[any].cheapest };
   }
-  return { kind: "none", row: 0 };
+  const untried = rows.some(
+    (row, idx) => idx > 0 && (row.skipped === "budget" || row.error),
+  );
+  return { kind: untried ? "untried" : "none", row: 0 };
 }
 
 /** Searches the ladder leaves free in a long rate window (minutes to hours) for the user's own
@@ -362,19 +367,24 @@ export function budgetWait(
   search: Iterable<RateLimiter> = RATE_LIMIT_RULES.SEARCH,
   fetch: Iterable<RateLimiter> = RATE_LIMIT_RULES.FETCH,
 ): number | null {
-  const limits = [...search, ...fetch];
-  const tight = limits.some(
-    (limit) =>
-      limit.window >= 60 &&
-      limit.max > KEEP_FREE + 1 &&
-      limit.available <= reserveOf(limit),
-  );
-  if (tight) return null;
+  const now = Date.now();
+  // long windows: until enough of the oldest searches age out that the reserve stays free
+  let long = 0;
+  for (const limit of [...search, ...fetch]) {
+    if (limit.window < 60 || limit.max <= KEEP_FREE + 1) continue;
+    const need = reserveOf(limit) + 1 - limit.available;
+    if (need <= 0) continue;
+    const ends = limit.stack
+      .map((entry) => entry.releasedAt)
+      .sort((a, b) => a - b);
+    if (need > ends.length) return null;
+    long = Math.max(long, ends[need - 1] - now);
+  }
   // Only the wait the current usage causes: before the site has sent its limits, a set is one
   // placeholder (1 per 5 s) that could never fit two, so it would always say "wait 5 s".
   const avoidable = (set: Iterable<RateLimiter>) =>
     RateLimiter.estimateTime(2, set) - RateLimiter.estimateTime(2, set, true);
-  const wait = Math.max(avoidable(search), avoidable(fetch));
+  const wait = Math.max(long, avoidable(search), avoidable(fetch));
   return wait > MAX_WAIT_MS ? null : wait;
 }
 
