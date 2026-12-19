@@ -133,6 +133,8 @@
 <script lang="ts">
 import { computed, defineComponent, PropType, ref } from "vue";
 import { useI18nNs } from "@/web/i18n";
+import { usePoeninja } from "@/web/background/Prices";
+import { getCurrencyDetailsId } from "../trends/getDetailsId";
 import {
   RELAXED_SHARE,
   SmartPrice,
@@ -160,7 +162,22 @@ export default defineComponent({
     // folded by default so the listing below keeps its room; the choice stays for the next items
     const open = ref(false);
 
+    const { findPriceByQuery } = usePoeninja();
+
+    /** Divine from one up, Chaos below (Exalted are too cheap to count in); the listing's own
+     *  currency when the rates aren't known. */
     function price(p: SmartPrice) {
+      if (p.divs != null && p.divs > 0) {
+        if (p.divs >= 1) return `${+p.divs.toFixed(2)} div`;
+        const chaos = findPriceByQuery(
+          getCurrencyDetailsId("chaos"),
+        )?.primaryValue;
+        if (chaos && chaos > 0) {
+          const c = p.divs / chaos;
+          if (c >= 0.005)
+            return `${c >= 10 ? Math.round(c) : +c.toFixed(c >= 1 ? 1 : 2)} c`;
+        }
+      }
       return `${p.amount} ${SHORT[p.currency] ?? p.currency}`;
     }
 
